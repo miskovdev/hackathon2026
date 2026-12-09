@@ -96,6 +96,7 @@ export interface PathStep {
 /** POST /api/users/{id}/path */
 export interface PathResult {
   path: PathMeta;
+  changes: PathChanges;
   steps: PathStep[];
 }
 

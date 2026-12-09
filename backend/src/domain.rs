@@ -143,6 +143,8 @@ pub struct ProgressReport {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PathResponse {
     pub path: PathHeader,
+    /// What the recomputation did, relative to the path the user had before.
+    pub changes: PathChanges,
     pub steps: Vec<PathStep>,
 }
 

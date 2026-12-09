@@ -66,7 +66,12 @@ function blockedByName(id: number): string {
 
     <section v-if="changes" class="changes">
       <h3>
-        Path recomputed after completing step #{{ completedStepId }}
+        <template v-if="completedStepId !== null">
+          Path recomputed after completing step #{{ completedStepId }}
+        </template>
+        <template v-else>
+          Path recomputed — {{ changes.newly_active.length + changes.newly_blocked.length + changes.added_steps.length + changes.removed_steps.length + changes.invalidated_steps.length }} step(s) moved
+        </template>
       </h3>
       <div class="change-grid">
         <div class="gap-group">

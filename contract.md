@@ -64,10 +64,15 @@ wants on top of the goal. `DELETE /api/users/{id}/extras/{skillId}` removes it.
 
 ```json
 { "path": { "id": 3, "user_id": 1, "goal_snapshot": "Senior Backend Engineer" },
+  "changes": { "newly_active": [], "newly_blocked": [], "added_steps": [],
+              "removed_steps": [], "invalidated_steps": [] },
   "steps": [{ "id": 12, "position": 1, "skill_id": 92, "name": "SQL",
               "target_level": 3, "status": "active",
               "blocked_by": [], "reason": "prerequisite of PostgreSQL" }] }
 ```
+
+`changes` is the diff against the path the user had before this recomputation, so adding an
+extra skill, removing a required skill, or changing the goal shows what moved.
 
 `status` is `"pending" | "active" | "done" | "blocked"`.
 

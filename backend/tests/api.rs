@@ -210,6 +210,11 @@ async fn the_five_capabilities_work_end_to_end() {
         .unwrap()
         .iter()
         .any(|s| s["skill_id"] == 13));
+    // the recomputation reports what the extra skill added, not just the new list
+    assert!(with_docker["changes"]["added_steps"]
+        .as_array()
+        .unwrap()
+        .contains(&serde_json::json!(13)));
 
     let (status, bad_level) = call(
         app.clone(),

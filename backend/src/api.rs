@@ -246,13 +246,23 @@ async fn path(
     State(app): State<Shared>,
     UrlPath(id): UrlPath<UserId>,
 ) -> ApiResult<Json<PathResponse>> {
+    if !app.store.user_exists(id).await? {
+        return Err(DomainError::UserNotFound(id).into());
+    }
+    let previous_id = app.store.latest_path_id(id).await?;
+    let previous = match previous_id {
+        Some(path_id) => stored_steps(&app, path_id).await?,
+        None => Vec::new(),
+    };
+    let goal = app.store.goal_of(id).await?;
     let (path_id, steps) = recompute(&app, id).await?;
     Ok(Json(PathResponse {
         path: PathHeader {
             id: path_id,
             user_id: id,
-            goal_snapshot: app.store.goal_of(id).await?.1,
+            goal_snapshot: goal.1,
         },
+        changes: graph::diff(&previous, &steps),
         steps,
     }))
 }

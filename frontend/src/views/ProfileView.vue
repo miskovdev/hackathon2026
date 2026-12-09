@@ -119,7 +119,15 @@ async function computePath() {
   if (result) {
     path.value = result.path;
     steps.value = result.steps;
-    changes.value = null;
+    // a recomputation reports what moved, so the path-change block is shown for
+    // goal changes, extras and removals too, not only for a completed step
+    const moved =
+      result.changes.newly_active.length +
+      result.changes.newly_blocked.length +
+      result.changes.added_steps.length +
+      result.changes.removed_steps.length +
+      result.changes.invalidated_steps.length;
+    changes.value = moved > 0 ? result.changes : null;
     completedStepId.value = null;
   }
 }
