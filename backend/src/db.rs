@@ -15,6 +15,7 @@ pub type Db = Pool<Sqlite>;
 const SKILLS: &str = include_str!("../seed/skills.json");
 const GOALS: &str = include_str!("../seed/goals.json");
 const CONTENT: &str = include_str!("../seed/content.json");
+const INFLUENCERS: &str = include_str!("../seed/influencers.json");
 const PLAYLISTS: &str = include_str!("../seed/playlists.json");
 const CAREERS: &str = include_str!("../seed/careers.json");
 const DEMO_USERS: &str = include_str!("../seed/demo_users.json");
@@ -32,6 +33,7 @@ pub async fn connect(url: &str) -> Result<Db> {
 
 pub async fn migrate(pool: &Db) -> Result<()> {
     sqlx::raw_sql(include_str!("../migrations/001_init.sql")).execute(pool).await?;
+    sqlx::raw_sql(include_str!("../migrations/002_content.sql")).execute(pool).await?;
     Ok(())
 }
 
@@ -50,6 +52,22 @@ pub async fn seed(pool: &Db) -> Result<()> {
     if meta_get(pool, "reference_seeded").await?.is_none() {
         seed_reference(pool).await.context("seeding reference data")?;
         meta_set(pool, "reference_seeded", "1").await?;
+    }
+    if meta_get(pool, "content_v2").await?.is_none() {
+        // databases created before the freshness work: mark classic videos as evergreen (everything else is age-checked)
+        let c: Value = serde_json::from_str(CONTENT)?;
+        for v in c["videos"].as_array().unwrap_or(&vec![]) {
+            sqlx::query("UPDATE videos SET tags=? WHERE youtube_id=?").bind(v["tags"].to_string()).bind(v["youtube_id"].as_str()).execute(pool).await?;
+        }
+        meta_set(pool, "content_v2", "1").await?;
+    }
+    if meta_get(pool, "influencers_v1").await?.is_none() {
+        let list: Vec<Value> = serde_json::from_str(INFLUENCERS)?;
+        for i in &list {
+            sqlx::query("INSERT OR IGNORE INTO influencers(name,platform,url,why,tags) VALUES(?,?,?,?,?)")
+                .bind(i["name"].as_str()).bind(i["platform"].as_str()).bind(i["url"].as_str()).bind(i["why"].as_str().unwrap_or("")).bind(i["tags"].to_string()).execute(pool).await?;
+        }
+        meta_set(pool, "influencers_v1", "1").await?;
     }
     if meta_get(pool, "demo_users_seeded").await?.is_none() {
         seed_demo_users(pool).await.context("seeding demo users")?;
@@ -296,7 +314,7 @@ pub async fn delete_user(pool: &Db, id: &str) -> Result<bool> {
 pub struct MovieRow { pub title: String, pub year: Option<i64>, pub kind: String, pub why: String, pub tags: Vec<String> }
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct VideoRow { pub youtube_id: String, pub title: String, pub channel: String, pub kind: String, pub tags: Vec<String>, pub skills: Vec<i64> }
+pub struct VideoRow { pub youtube_id: String, pub title: String, pub channel: String, pub kind: String, pub tags: Vec<String>, pub skills: Vec<i64>, pub evergreen: bool }
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ArticleRow { pub title: String, pub source: String, pub url: String, pub why: String, pub tags: Vec<String>, pub skills: Vec<i64> }
@@ -312,8 +330,9 @@ pub async fn movies(pool: &Db) -> Result<Vec<MovieRow>> {
 }
 pub async fn videos(pool: &Db) -> Result<Vec<VideoRow>> {
     Ok(sqlx::query("SELECT youtube_id,title,channel,kind,tags,skills FROM videos ORDER BY id").fetch_all(pool).await?.into_iter()
-        .map(|r| VideoRow { youtube_id: r.get("youtube_id"), title: r.get("title"), channel: r.get("channel"), kind: r.get("kind"), tags: tags(&r.get::<String, _>("tags")),
-            skills: serde_json::from_str(&r.get::<String, _>("skills")).unwrap_or_default() }).collect())
+        .map(|r| { let t = tags(&r.get::<String, _>("tags"));
+            VideoRow { youtube_id: r.get("youtube_id"), title: r.get("title"), channel: r.get("channel"), kind: r.get("kind"), evergreen: t.iter().any(|x| x == "evergreen"), tags: t,
+            skills: serde_json::from_str(&r.get::<String, _>("skills")).unwrap_or_default() } }).collect())
 }
 pub async fn articles(pool: &Db) -> Result<Vec<ArticleRow>> {
     Ok(sqlx::query("SELECT title,source,url,why,tags,skills FROM articles ORDER BY id").fetch_all(pool).await?.into_iter()
@@ -352,4 +371,98 @@ pub async fn cache_put(pool: &Db, key: &str, id: Option<&str>, title: &str, chan
 }
 pub async fn cache_age_ms(pool: &Db, key: &str) -> Result<Option<i64>> {
     Ok(sqlx::query("SELECT created_at FROM video_cache WHERE key=?").bind(key).fetch_optional(pool).await?.map(|r| now_ms() - r.get::<i64, _>("created_at")))
+}
+
+/* ───────── dates ───────── */
+/// "YYYY-MM-DD" (UTC) for a unix-millisecond timestamp.
+pub fn iso_date(ms: i64) -> String {
+    let z = ms.div_euclid(86_400_000) + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+    format!("{y:04}-{m:02}-{d:02}")
+}
+/// Oldest publish date still considered fresh (`years` before now).
+pub fn cutoff_date(now: i64, years: i64) -> String { iso_date(now - years * 365 * 86_400_000 - years / 4 * 86_400_000) }
+
+/* ───────── AI-discovered content ───────── */
+#[derive(Clone, Debug, Serialize)]
+pub struct RunRow { pub goal_key: String, pub title: String, pub status: String, pub model: Option<String>, pub error: Option<String>, pub counts: Value, pub started_at: i64, pub finished_at: Option<i64> }
+
+pub async fn goal_content(pool: &Db, key: &str, kind: &str) -> Result<Vec<(Value, Option<String>)>> {
+    Ok(sqlx::query("SELECT data,published FROM goal_content WHERE goal_key=? AND kind=? ORDER BY id").bind(key).bind(kind).fetch_all(pool).await?.into_iter()
+        .filter_map(|r| serde_json::from_str::<Value>(&r.get::<String, _>("data")).ok().map(|v| (v, r.get::<Option<String>, _>("published")))).collect())
+}
+/// Replace the AI-sourced rows of one kind for a goal (atomic). Empty `items` leaves the old rows alone.
+pub async fn replace_goal_content(pool: &Db, key: &str, kind: &str, items: &[(String, Value, Option<String>)], now: i64) -> Result<()> {
+    if items.is_empty() { return Ok(()); }
+    let mut tx = pool.begin().await?;
+    sqlx::query("DELETE FROM goal_content WHERE goal_key=? AND kind=? AND source='ai'").bind(key).bind(kind).execute(&mut *tx).await?;
+    for (uniq, data, published) in items {
+        sqlx::query("INSERT OR IGNORE INTO goal_content(goal_key,kind,uniq,data,published,source,created_at) VALUES(?,?,?,?,?,'ai',?)")
+            .bind(key).bind(kind).bind(uniq).bind(data.to_string()).bind(published).bind(now).execute(&mut *tx).await?;
+    }
+    tx.commit().await?;
+    Ok(())
+}
+pub async fn run_get(pool: &Db, key: &str) -> Result<Option<RunRow>> { Ok(runs_where(pool, Some(key)).await?.into_iter().next()) }
+pub async fn runs(pool: &Db) -> Result<Vec<RunRow>> { runs_where(pool, None).await }
+async fn runs_where(pool: &Db, key: Option<&str>) -> Result<Vec<RunRow>> {
+    let rows = match key {
+        Some(k) => sqlx::query("SELECT * FROM content_runs WHERE goal_key=?").bind(k).fetch_all(pool).await?,
+        None => sqlx::query("SELECT * FROM content_runs ORDER BY started_at DESC").fetch_all(pool).await?,
+    };
+    Ok(rows.into_iter().map(|r| RunRow { goal_key: r.get("goal_key"), title: r.get("title"), status: r.get("status"), model: r.get("model"), error: r.get("error"),
+        counts: serde_json::from_str(&r.get::<String, _>("counts")).unwrap_or(Value::Null), started_at: r.get("started_at"), finished_at: r.get("finished_at") }).collect())
+}
+pub async fn run_start(pool: &Db, key: &str, title: &str, model: &str, now: i64) -> Result<()> {
+    sqlx::query("INSERT INTO content_runs(goal_key,title,status,model,error,counts,started_at,finished_at) VALUES(?,?, 'running', ?, NULL, '{}', ?, NULL)
+        ON CONFLICT(goal_key) DO UPDATE SET title=excluded.title,status='running',model=excluded.model,error=NULL,started_at=excluded.started_at,finished_at=NULL")
+        .bind(key).bind(title).bind(model).bind(now).execute(pool).await?;
+    Ok(())
+}
+pub async fn run_finish(pool: &Db, key: &str, error: Option<&str>, counts: &Value, now: i64) -> Result<()> {
+    sqlx::query("UPDATE content_runs SET status=?, error=?, counts=?, finished_at=? WHERE goal_key=?")
+        .bind(if error.is_some() { "failed" } else { "done" }).bind(error).bind(counts.to_string()).bind(now).bind(key).execute(pool).await?;
+    Ok(())
+}
+/// A run left "running" by a crashed process must not block refreshes forever.
+pub async fn runs_clear_stale(pool: &Db) -> Result<()> {
+    sqlx::query("UPDATE content_runs SET status='failed', error='interrupted by a restart', finished_at=? WHERE status='running'").bind(now_ms()).execute(pool).await?;
+    Ok(())
+}
+pub async fn content_totals(pool: &Db) -> Result<Value> {
+    let mut o = serde_json::Map::new();
+    for k in ["video", "article", "movie", "playlist", "influencer"] {
+        let n: i64 = sqlx::query("SELECT COUNT(*) AS n FROM goal_content WHERE kind=?").bind(k).fetch_one(pool).await?.get("n");
+        o.insert(format!("{k}s"), json!(n));
+    }
+    Ok(Value::Object(o))
+}
+
+pub async fn date_get(pool: &Db, id: &str) -> Result<Option<(Option<String>, i64)>> {
+    Ok(sqlx::query("SELECT published,checked_at FROM video_dates WHERE youtube_id=?").bind(id).fetch_optional(pool).await?.map(|r| (r.get::<Option<String>, _>("published"), r.get::<i64, _>("checked_at"))))
+}
+pub async fn date_put(pool: &Db, id: &str, published: Option<&str>) -> Result<()> {
+    sqlx::query("INSERT INTO video_dates(youtube_id,published,checked_at) VALUES(?,?,?) ON CONFLICT(youtube_id) DO UPDATE SET published=excluded.published,checked_at=excluded.checked_at")
+        .bind(id).bind(published).bind(now_ms()).execute(pool).await?;
+    Ok(())
+}
+/// A failed lookup is remembered just long enough to avoid hammering YouTube while it is unreachable (retry in ~10 minutes).
+pub async fn date_put_retry_soon(pool: &Db, id: &str) -> Result<()> {
+    sqlx::query("INSERT INTO video_dates(youtube_id,published,checked_at) VALUES(?,NULL,?) ON CONFLICT(youtube_id) DO UPDATE SET checked_at=excluded.checked_at WHERE video_dates.published IS NULL")
+        .bind(id).bind(now_ms() - 86_400_000 + 600_000).execute(pool).await?;
+    Ok(())
+}
+
+#[derive(Clone, Debug)]
+pub struct InfluencerRow { pub name: String, pub platform: String, pub url: String, pub why: String, pub tags: Vec<String> }
+pub async fn influencers(pool: &Db) -> Result<Vec<InfluencerRow>> {
+    Ok(sqlx::query("SELECT name,platform,url,why,tags FROM influencers ORDER BY id").fetch_all(pool).await?.into_iter()
+        .map(|r| InfluencerRow { name: r.get("name"), platform: r.get("platform"), url: r.get("url"), why: r.get("why"), tags: tags(&r.get::<String, _>("tags")) }).collect())
 }

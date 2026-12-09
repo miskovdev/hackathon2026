@@ -30,6 +30,7 @@ pub struct Config {
     pub static_dir: Option<String>,
     pub cors_origin: Option<String>,
     pub ai: AiConfig,
+    pub content: crate::content::Settings,
 }
 
 fn env(k: &str) -> Option<String> {
@@ -46,7 +47,14 @@ impl Config {
             let l = k.to_lowercase();
             !(l.starts_with("replace") || l.starts_with("your") || l.starts_with("changeme") || l.contains('<'))
         });
+        let d = crate::content::Settings::default();
+        let flag = |k: &str, dflt: bool| env(k).map(|v| !matches!(v.to_lowercase().as_str(), "false" | "0" | "no" | "off")).unwrap_or(dflt);
+        let num = |k: &str, dflt: i64| env(k).and_then(|v| v.parse::<i64>().ok()).filter(|n| *n > 0).unwrap_or(dflt);
         Config {
+            content: crate::content::Settings {
+                auto_enrich: flag("AUTO_ENRICH", d.auto_enrich), max_age_years: num("VIDEO_MAX_AGE_YEARS", d.max_age_years),
+                ttl_days: num("ENRICH_TTL_DAYS", d.ttl_days), timeout_secs: num("ENRICH_TIMEOUT_SECS", d.timeout_secs as i64) as u64,
+            },
             database_url: env("DATABASE_URL").unwrap_or_else(|| "sqlite://waypoint.db".into()),
             bind_addr: env("BIND_ADDR").unwrap_or_else(|| "0.0.0.0:8080".into()),
             static_dir: env("STATIC_DIR"),

@@ -1,0 +1,430 @@
+[
+ {
+  "name": "ThePrimeagen",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@ThePrimeTimeagen",
+  "why": "Opinionated, entertaining takes on backend, performance and engineering craft.",
+  "tags": [
+   "backend"
+  ]
+ },
+ {
+  "name": "Hussein Nasser",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@hnasr",
+  "why": "Deep dives into databases, proxies and backend networking.",
+  "tags": [
+   "backend"
+  ]
+ },
+ {
+  "name": "Gergely Orosz — The Pragmatic Engineer",
+  "platform": "Newsletter",
+  "url": "https://newsletter.pragmaticengineer.com/",
+  "why": "How big-tech engineering and careers really work.",
+  "tags": [
+   "backend",
+   "lead"
+  ]
+ },
+ {
+  "name": "Martin Fowler",
+  "platform": "Blog",
+  "url": "https://martinfowler.com/",
+  "why": "Patterns, refactoring and architecture from a long-time practitioner.",
+  "tags": [
+   "backend",
+   "lead"
+  ]
+ },
+ {
+  "name": "Fireship",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@fireship",
+  "why": "Fast, funny explainers of whatever is new in software.",
+  "tags": [
+   "backend",
+   "frontend",
+   "devops",
+   "all"
+  ]
+ },
+ {
+  "name": "Theo — t3.gg",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@t3dotgg",
+  "why": "Modern TypeScript/React ecosystem, opinions and tooling.",
+  "tags": [
+   "frontend"
+  ]
+ },
+ {
+  "name": "Kevin Powell",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@KevinPowell",
+  "why": "The clearest CSS teacher on the internet.",
+  "tags": [
+   "frontend"
+  ]
+ },
+ {
+  "name": "Josh W. Comeau",
+  "platform": "Blog",
+  "url": "https://www.joshwcomeau.com/",
+  "why": "Interactive, beautifully explained CSS and React articles.",
+  "tags": [
+   "frontend"
+  ]
+ },
+ {
+  "name": "Addy Osmani",
+  "platform": "Blog",
+  "url": "https://addyosmani.com/",
+  "why": "Web performance and engineering practice from the Chrome team.",
+  "tags": [
+   "frontend",
+   "lead"
+  ]
+ },
+ {
+  "name": "Traversy Media",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@TraversyMedia",
+  "why": "Practical project-based web development tutorials.",
+  "tags": [
+   "frontend",
+   "backend"
+  ]
+ },
+ {
+  "name": "Andrej Karpathy",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@AndrejKarpathy",
+  "why": "Builds neural networks and LLMs from scratch, on camera.",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "3Blue1Brown",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@3blue1brown",
+  "why": "Visual intuition for the maths behind machine learning.",
+  "tags": [
+   "ai",
+   "data"
+  ]
+ },
+ {
+  "name": "Simon Willison",
+  "platform": "Blog",
+  "url": "https://simonwillison.net/",
+  "why": "Daily, hands-on notes on building with LLMs.",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Chip Huyen",
+  "platform": "Blog",
+  "url": "https://huyenchip.com/",
+  "why": "ML systems and AI engineering written for practitioners.",
+  "tags": [
+   "ai",
+   "data"
+  ]
+ },
+ {
+  "name": "Lilian Weng",
+  "platform": "Blog",
+  "url": "https://lilianweng.github.io/",
+  "why": "Thorough surveys of agents, RL and LLM research.",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Two Minute Papers",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@TwoMinutePapers",
+  "why": "Quick summaries of new AI research papers.",
+  "tags": [
+   "ai"
+  ]
+ },
+ {
+  "name": "TechWorld with Nana",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@TechWorldwithNana",
+  "why": "Clear DevOps, Kubernetes and Docker teaching.",
+  "tags": [
+   "devops"
+  ]
+ },
+ {
+  "name": "KodeKloud",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@KodeKloud",
+  "why": "Hands-on DevOps and cloud learning paths.",
+  "tags": [
+   "devops"
+  ]
+ },
+ {
+  "name": "DevOps Toolkit",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@DevOpsToolkit",
+  "why": "Viktor Farcic on platform engineering and Kubernetes tooling.",
+  "tags": [
+   "devops"
+  ]
+ },
+ {
+  "name": "NetworkChuck",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@NetworkChuck",
+  "why": "Approachable networking, Linux and cloud basics.",
+  "tags": [
+   "devops"
+  ]
+ },
+ {
+  "name": "StatQuest with Josh Starmer",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@statquest",
+  "why": "Statistics and ML explained step by step.",
+  "tags": [
+   "data",
+   "ai"
+  ]
+ },
+ {
+  "name": "Alex The Analyst",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@AlexTheAnalyst",
+  "why": "Practical data-analyst career and tooling tutorials.",
+  "tags": [
+   "data"
+  ]
+ },
+ {
+  "name": "Seattle Data Guy",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@SeattleDataGuy",
+  "why": "Data engineering careers, pipelines and architecture.",
+  "tags": [
+   "data"
+  ]
+ },
+ {
+  "name": "Corey Schafer",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@coreyms",
+  "why": "Calm, thorough Python tutorials.",
+  "tags": [
+   "data",
+   "backend"
+  ]
+ },
+ {
+  "name": "Philipp Lackner",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@PhilippLackner",
+  "why": "Modern Android, Kotlin and Compose tutorials.",
+  "tags": [
+   "mobile"
+  ]
+ },
+ {
+  "name": "Sean Allen",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@seanallen",
+  "why": "iOS and Swift development, plus career advice.",
+  "tags": [
+   "mobile"
+  ]
+ },
+ {
+  "name": "Flutter",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@flutterdev",
+  "why": "Official Flutter channel with widget and release walkthroughs.",
+  "tags": [
+   "mobile"
+  ]
+ },
+ {
+  "name": "Android Developers",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@AndroidDevelopers",
+  "why": "Official talks and guides from the Android team.",
+  "tags": [
+   "mobile"
+  ]
+ },
+ {
+  "name": "Ministry of Testing",
+  "platform": "Community",
+  "url": "https://www.ministryoftesting.com/",
+  "why": "The testing community: articles, meetups and courses.",
+  "tags": [
+   "qa"
+  ]
+ },
+ {
+  "name": "Test Automation University",
+  "platform": "Courses",
+  "url": "https://testautomationu.applitools.com/",
+  "why": "Free courses on test automation from practitioners.",
+  "tags": [
+   "qa"
+  ]
+ },
+ {
+  "name": "Angie Jones",
+  "platform": "Blog",
+  "url": "https://angiejones.tech/",
+  "why": "Test automation strategy and engineering leadership.",
+  "tags": [
+   "qa",
+   "lead"
+  ]
+ },
+ {
+  "name": "Joe Colantonio — TestGuild",
+  "platform": "Podcast",
+  "url": "https://testguild.com/",
+  "why": "Interviews and guides on automation tools and careers.",
+  "tags": [
+   "qa"
+  ]
+ },
+ {
+  "name": "Gleb Bahmutov",
+  "platform": "Blog",
+  "url": "https://glebbahmutov.com/blog/",
+  "why": "Practical end-to-end testing patterns (Cypress, Playwright).",
+  "tags": [
+   "qa",
+   "frontend"
+  ]
+ },
+ {
+  "name": "Will Larson — Irrational Exuberance",
+  "platform": "Blog",
+  "url": "https://lethain.com/",
+  "why": "Staff-plus engineering and engineering management.",
+  "tags": [
+   "lead"
+  ]
+ },
+ {
+  "name": "Charity Majors",
+  "platform": "Blog",
+  "url": "https://charity.wtf/",
+  "why": "Observability, on-call and engineering management.",
+  "tags": [
+   "lead",
+   "devops"
+  ]
+ },
+ {
+  "name": "Tanya Reilly",
+  "platform": "Blog",
+  "url": "https://noidea.dog/",
+  "why": "Glue work, staff engineering and technical leadership.",
+  "tags": [
+   "lead"
+  ]
+ },
+ {
+  "name": "freeCodeCamp.org",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@freecodecamp",
+  "why": "Free full-length courses on nearly every software topic.",
+  "tags": [
+   "all"
+  ]
+ },
+ {
+  "name": "Adam Ragusea",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@aragusea",
+  "why": "Food science and practical cooking, explained plainly.",
+  "tags": [
+   "theme:cook"
+  ]
+ },
+ {
+  "name": "Babish Culinary Universe",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@babishculinaryuniverse",
+  "why": "Technique-focused cooking with a sense of humour.",
+  "tags": [
+   "theme:cook"
+  ]
+ },
+ {
+  "name": "Food Wishes — Chef John",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@foodwishes",
+  "why": "Hundreds of clear, classic recipe walkthroughs.",
+  "tags": [
+   "theme:cook"
+  ]
+ },
+ {
+  "name": "Peter McKinnon",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@petermckinnon",
+  "why": "Photography and creative-craft tutorials.",
+  "tags": [
+   "theme:photographer"
+  ]
+ },
+ {
+  "name": "Tony & Chelsea Northrup",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@TonyandChelseaNorthrup",
+  "why": "Thorough photography lessons and gear advice.",
+  "tags": [
+   "theme:photographer"
+  ]
+ },
+ {
+  "name": "Edutopia",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@edutopia",
+  "why": "Evidence-based classroom practice from working teachers.",
+  "tags": [
+   "theme:teacher"
+  ]
+ },
+ {
+  "name": "Edutopia",
+  "platform": "Blog",
+  "url": "https://www.edutopia.org/",
+  "why": "Articles and videos on classroom strategies.",
+  "tags": [
+   "theme:teacher"
+  ]
+ },
+ {
+  "name": "Brandon Sanderson",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@BrandonSanderson",
+  "why": "Full university writing-class lectures, free.",
+  "tags": [
+   "theme:writer"
+  ]
+ },
+ {
+  "name": "Jenna Moreci",
+  "platform": "YouTube",
+  "url": "https://www.youtube.com/@JennaMoreci",
+  "why": "Candid, practical advice on writing and publishing fiction.",
+  "tags": [
+   "theme:writer"
+  ]
+ }
+]

@@ -259,7 +259,8 @@
    "channel": "Andrej Karpathy",
    "kind": "Talk",
    "tags": [
-    "ai"
+    "ai",
+    "evergreen"
    ],
    "skills": [
     1574,
@@ -272,7 +273,8 @@
    "channel": "Andrej Karpathy",
    "kind": "Deep dive",
    "tags": [
-    "ai"
+    "ai",
+    "evergreen"
    ],
    "skills": [
     385,
@@ -285,7 +287,8 @@
    "channel": "3Blue1Brown",
    "kind": "Explainer",
    "tags": [
-    "ai"
+    "ai",
+    "evergreen"
    ],
    "skills": [
     385
@@ -402,7 +405,8 @@
    "kind": "Talk",
    "tags": [
     "backend",
-    "lead"
+    "lead",
+    "evergreen"
    ],
    "skills": [
     71
@@ -414,7 +418,8 @@
    "channel": "Tanya Reilly",
    "kind": "Talk",
    "tags": [
-    "lead"
+    "lead",
+    "evergreen"
    ],
    "skills": [
     60,

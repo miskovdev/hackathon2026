@@ -40,6 +40,7 @@ Edit `.env` in the project root:
 | **`AI_API_KEY`** | **Your key — empty in the delivered `.env`** | *(empty)* |
 | `AI_TIMEOUT_SECS` | Per-call timeout | `20` |
 | `AI_JSON_MODE` | Send `response_format: json_object` (set `false` if your server rejects it) | `true` |
+| `AUTO_ENRICH`, `VIDEO_MAX_AGE_YEARS`, `ENRICH_TTL_DAYS`, `ENRICH_TIMEOUT_SECS` | Fresh-content behaviour (see below) | `true`, `3`, `30`, `60` |
 | `BIND_ADDR`, `DATABASE_URL`, `STATIC_DIR`, `CORS_ORIGIN`, `RUST_LOG` | See `.env` | |
 
 The key is read only by the backend. It is never sent to the browser, never logged, never stored in the database
@@ -62,6 +63,40 @@ is the committed template.
 * **Diagnosing errors:** when the provider answers with an error, the UI/`error` field shows its message
   (e.g. `model returned HTTP 400: Unsupported parameter …`), with your key redacted and the text truncated.
 * **Test the fallback:** tick *Simulate LLM outage* in the Goal or Coach UI, or just leave `AI_API_KEY` empty.
+
+## Fresh content from the AI (videos, articles, films, playlists)
+
+With `AI_API_KEY` set, Waypoint asks the model for **recent** content for every role — template roles and any career the
+agent generates (cook, nurse, electrician …) — and stores the *verified* result in the database (`goal_content`):
+
+| Kind | What the model gives | What the backend verifies before saving |
+|---|---|---|
+| Videos | a precise YouTube search query (never an id) | search → real, embeddable video (oEmbed) → **publish date read from the watch page must be inside the window**; first tries YouTube's own "uploaded this year" filter |
+| Articles | title + URL | https only, public hosts only (no localhost/private IPs), page must load; otherwise it becomes a labelled "Search" link |
+| Films & series | title, year, why | sanity checks (year range, duplicates) |
+| People to follow | name, platform, profile URL, why | profile page must load; otherwise a labelled search link for that person |
+| Playlists | Spotify playlist id + mood | Spotify oEmbed must know the playlist; invalid ids are dropped |
+
+* **When it runs:** automatically in the background the first time a role is opened (and again after `ENRICH_TTL_DAYS`);
+  *Refresh with AI* (Overview → Discover) and *Refresh all roles* (Team & skills → Content library) force it.
+  `POST /api/content/enrich {userId | goalKey | all}`, status at `GET /api/content/status`.
+* **Freshness:** videos older than `VIDEO_MAX_AGE_YEARS` (default 3) are hidden once their real publish date is known; if the
+  date can't be read, a year in the title ("RailsConf 2013") is used. Classic talks are flagged *evergreen* in the seed and
+  exempt. If nothing fresh is known (no key / offline) the library is shown rather than nothing, each card with its year.
+* **Failure:** if the model or the network fails, the run is marked `failed` (message shown in the UI), the previous content
+  stays, and the built-in library keeps working; failed runs retry after an hour.
+* **Careers outside tech:** any profession is in scope. The planner prompt forbids refusing, "I'd like to be a nurse" /
+  "switch to teaching" style wishes are routed to the career planner (also from the coach chat), and the result is a skill
+  list, a 3–4 stage career ladder, a capstone, videos, films and a matching music theme — editable before the path is created.
+  Without a key a generic starter plan is offered (labelled as such) plus curated blueprints for cook, photographer, teacher, writer.
+
+## People to follow
+
+Every goal shows 3–5 creators, newsletters or blogs. Curated lists per track (backend, frontend, AI, DevOps, data, mobile, QA,
+leadership) and per curated career (cook, photographer, teacher, writer) live in the `influencers` table; the agent's
+verified picks for the specific goal come first. For a profession with nothing curated and no AI key, the section shows
+labelled search cards (YouTube channels, Instagram, podcasts) rather than unrelated tech creators. Handles in the seed list
+were written from memory and are not re-checked at runtime unless the AI refresh runs, so treat them as starting points.
 
 ## Videos and music
 
@@ -88,13 +123,14 @@ is the committed template.
 | `POST /users/:id/steps/:step/toggle` | progress; plan changes are recorded in the change log |
 | `POST /users/:id/whatif`, `/whatif/apply` | "what happens if the path changes" |
 | `GET /team/matrix` | team skill matrix |
+| `GET /content/status`, `POST /content/enrich` | AI-curated content library: status/totals, start a refresh (`userId`, `goalKey` or `all`) |
 | `POST /agent/interpret-goal`, `/agent/explain-skill`, `/agent/chat` | the agent |
 | `POST /admin/reset` | restore demo data |
 
 ## Tests
 
 ```bash
-cd backend && cargo test      # 29 tests: planner engine, agent (fallback, validation, key redaction), YouTube parser, API
+cd backend && cargo test      # 37 tests: planner engine, agent (fallback, validation, key redaction), YouTube parser, API
 ```
 
 The API tests include a parity test that pins the planner's numbers to those of the original JS demo.
@@ -103,6 +139,10 @@ The API tests include a parity test that pins the planner's numbers to those of 
 
 * The model path was verified against a mock OpenAI-compatible server (success, garbage output, wrong ids, HTTP 500,
   hang, key leakage) but not against a live provider — that needs your key.
-* The live YouTube resolver is best-effort (it depends on YouTube's public pages); seeded videos never need it.
+* The live YouTube resolver and date check read YouTube's public pages (best effort). They were tested against a fake YouTube
+  server (freshness rules, fallbacks) but not against live YouTube from the build sandbox. If YouTube changes its markup or
+  blocks the server, videos degrade to "Latest uploads" search links (filtered to the last year) instead of breaking.
+* Seed videos have no stored dates; they are dated on first view (cached) and hidden if older than the window.
+* Cost: a refresh is one LLM call per role (~22 for "Refresh all") plus a few HTTP checks per item.
 * The Synthwave and Indie Folk playlists are third-party; "Coding Mode" is a Spotify Radio playlist.
 * A few seeded videos have no verified channel name; it is filled in from oEmbed when the card loads.

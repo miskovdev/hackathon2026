@@ -52,9 +52,11 @@ const pct = (c) => Math.round(c * 100)
         <div class="card" style="margin-top:12px">
           <template v-if="custom">
             <div class="row spread wrap"><div><div class="muted" style="font-size:13px">Best match</div><h2>{{ custom.title }}</h2>
-              <div class="row wrap" style="margin-top:6px"><span class="chip accent"><Icon name="swap" /> Career change · outside tech</span><span v-if="custom.generic" class="chip warn">Generic starter plan</span><span v-else class="chip ok">Curated plan</span><span class="chip theme-tag"><Icon name="music" /> {{ custom.theme }} music</span></div></div>
+              <div class="row wrap" style="margin-top:6px"><span class="chip accent"><Icon name="swap" /> Career change · outside tech</span><span v-if="custom.generic" class="chip warn">Generic starter plan</span><span v-else-if="custom.origin === 'model'" class="chip ok"><Icon name="sparkles" /> AI-drafted plan</span><span v-else class="chip ok">Curated plan</span><span class="chip theme-tag"><Icon name="music" /> {{ custom.theme }} music</span></div></div>
               <div style="min-width:150px"><div class="muted" style="font-size:13px;margin-bottom:5px">Confidence {{ pct(d.confidence) }}%</div><div class="conf"><i :style="{ width: d.confidence * 100 + '%' }"></i></div></div></div>
             <ul style="margin:14px 0 0;padding-left:20px;display:grid;gap:6px"><li v-for="r in d.reasons" :key="r"><Md :text="r" /></li></ul><hr>
+            <template v-if="custom.stages && custom.stages.length"><div class="muted" style="font-size:13px;margin-bottom:6px">Career ladder</div>
+              <ol class="stages"><li v-for="(st, i) in custom.stages" :key="st.title"><span class="n">{{ i + 1 }}</span><span><b>{{ st.title }}</b><template v-if="st.note"><br><span class="muted" style="font-size:13px">{{ st.note }}</span></template></span></li></ol><hr></template>
             <div class="muted" style="font-size:13px;margin-bottom:4px">Proposed skills (editable next)</div>
             <div v-for="x in custom.skills" :key="x.name" class="row spread" style="padding:7px 0;border-bottom:1px solid var(--line)"><span><b>{{ x.name }}</b><br><span class="muted" style="font-size:13px">{{ x.why }}</span></span><span class="chip">L{{ x.level }} {{ app.lv(x.level) }}</span></div>
             <div class="row wrap" style="margin-top:16px"><button class="btn primary" type="button" @click="useCustom">Tune this goal <Icon name="right" /></button></div>

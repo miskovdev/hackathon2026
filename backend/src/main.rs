@@ -1,5 +1,6 @@
 mod agent;
 mod config;
+mod content;
 mod db;
 mod engine;
 mod error;
@@ -18,7 +19,8 @@ pub async fn build_app(cfg: &config::Config) -> anyhow::Result<Router> {
     let pool = db::connect(&cfg.database_url).await?;
     db::migrate(&pool).await?;
     db::seed(&pool).await?;
-    let state = routes::AppState { db: pool, agent: agent::Agent::new(cfg.ai.clone()), yt: youtube::YouTube::new() };
+    db::runs_clear_stale(&pool).await?;
+    let state = routes::AppState { db: pool, agent: agent::Agent::new(cfg.ai.clone()), yt: youtube::YouTube::new(), enricher: content::Enricher::new(cfg.content.clone()) };
     let mut app = Router::new().nest("/api", routes::router(state));
     if let Some(dir) = &cfg.static_dir {
         // serve the built Vue app; unknown paths fall back to index.html (SPA)
@@ -115,6 +117,30 @@ mod api_tests {
             assert_eq!((p["remaining"].as_i64().unwrap(), p["doneCount"].as_i64().unwrap(), p["todoCount"].as_i64().unwrap(), p["pct"].as_i64().unwrap(), p["weeks"].as_i64().unwrap(), p["nextId"].as_str().unwrap()),
                 (remaining, done, todo, pct, weeks, next), "{id}");
         }
+    }
+
+    #[tokio::test]
+    async fn fresh_content_endpoints_degrade_cleanly_without_an_ai_key() {
+        let app = app().await;
+        let (s, st) = call(&app, "GET", "/api/content/status", None).await;
+        assert_eq!(s, 200); assert_eq!(st["aiConfigured"], false); assert_eq!(st["goalCount"], 22); assert_eq!(st["totals"]["videos"], 0);
+        // refreshing needs a key: clear 400, nothing started
+        let (s, e) = call(&app, "POST", "/api/content/enrich", Some(json!({"all": true}))).await;
+        assert_eq!(s, 400); assert!(e["error"].as_str().unwrap().contains("AI_API_KEY"));
+        // recommendations still work from the built-in library, report why content isn't refreshed, and carry publish-year fields
+        let (s, rec) = call(&app, "GET", "/api/users/u-daniel/recommendations", None).await;
+        assert_eq!(s, 200);
+        assert_eq!(rec["enrichment"]["status"], "off");
+        assert_eq!(rec["freshness"]["maxAgeYears"], 3);
+        assert!(!rec["videos"].as_array().unwrap().is_empty());
+        let people = rec["influencers"].as_array().unwrap();
+        assert!((3..=5).contains(&people.len()), "3-5 people to follow, got {}", people.len());
+        assert!(people.iter().all(|p| p["url"].as_str().unwrap().starts_with("https://") && !p["why"].as_str().unwrap().is_empty()));
+        assert!(rec["music"]["searchUrl"].as_str().unwrap().starts_with("https://open.spotify.com/search/"));
+        // a coach message about a career outside tech is routed to the career planner, never refused
+        let (_, r) = call(&app, "POST", "/api/agent/chat", Some(json!({"userId": "u-daniel", "text": "I would like to be a nurse"}))).await;
+        assert_eq!(r["data"]["payload"]["title"], "Nurse");
+        assert_eq!(r["data"]["payload"]["origin"], "generic");
     }
 
     #[tokio::test]

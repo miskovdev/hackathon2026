@@ -32,5 +32,6 @@ const current = computed(() => lists.value.find((p) => p.id === pick.value) || l
       <p class="muted" style="font-size:13px;margin-top:10px">{{ current.blurb }} <a :href="`https://open.spotify.com/playlist/${current.id}`" target="_blank" rel="noopener">Open in Spotify</a></p>
     </template>
     <p v-else class="muted">No playlists for this theme yet.</p>
+    <p v-if="music.searchUrl" class="muted" style="font-size:13px;margin-top:8px"><a :href="music.searchUrl" target="_blank" rel="noopener">Find more playlists for {{ goalTitle }} on Spotify</a></p>
   </div>
 </template>

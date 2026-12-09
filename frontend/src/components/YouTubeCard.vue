@@ -26,7 +26,7 @@ const imgFailed = ref(false)
     </a>
     <div class="info">
       <a class="title" :href="video.watchUrl || video.searchUrl" target="_blank" rel="noopener">{{ video.title }}</a>
-      <div class="row wrap"><span class="chip">{{ video.kind }}</span><span v-for="m in (video.matched || []).slice(0, 3)" :key="m" class="chip brand">{{ m }}</span></div>
+      <div class="row wrap"><span class="chip">{{ video.kind }}</span><span v-if="video.year" class="chip" :title="video.published ? `Published ${video.published}` : ''">{{ video.year }}</span><span v-if="!video.youtubeId" class="chip warn">Latest uploads</span><span v-if="video.ai" class="chip ok" title="Found by the AI agent and verified: the video exists and its publish date is recent">AI pick</span><span v-for="m in (video.matched || []).slice(0, 3)" :key="m" class="chip brand">{{ m }}</span></div>
       <div class="links">
         <a :href="video.watchUrl || video.searchUrl" target="_blank" rel="noopener"><Icon name="ext" />{{ video.youtubeId ? 'Watch on YouTube' : 'Search on YouTube' }}</a>
         <button v-if="video.youtubeId && playing" class="btn sm ghost" type="button" @click="playing = false">Close player</button>
