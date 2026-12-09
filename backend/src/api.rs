@@ -37,11 +37,13 @@ pub fn router(app: App) -> Router {
         .route("/api/users/{id}/steps/{step_id}/complete", post(complete_step))
         .route("/api/agent/explain", post(explain))
         .route("/api/agent/goal", post(match_goal))
-        .with_state(shared.clone());
+        .with_state(shared);
 
-    let ui_root = std::env::var("UI_DIST").unwrap_or_else(|_| "../frontend/dist".to_string());
+    // The Rust binary serves the built UI, so one port is the whole service.
+    let ui_root = std::env::var("UI_DIST")
+        .unwrap_or_else(|_| "../frontend/dist".to_string());
     let ui = ServeDir::new(&ui_root).fallback(ServeFile::new(format!("{ui_root}/index.html")));
-    Router::new().merge(api).fallback_service(ui).with_state(shared)
+    api.fallback_service(ui)
 }
 
 /// Domain errors carry their own status; the JSON shape is fixed for the frontend.

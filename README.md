@@ -43,6 +43,30 @@ Optional environment (all defaults work, no key needed):
 For the frontend dev server (hot reload), `npm run dev` in `frontend/` proxies `/api` to the Rust
 service.
 
+## Running the agent feature against a model
+
+The agent layer talks to any OpenAI-compatible endpoint. For the demo I used LM Studio:
+
+1. Start LM Studio and turn on the local server (it listens on `http://localhost:1234/v1`).
+2. Run the service with the model picked in LM Studio:
+
+   ```bash
+   LLM_BASE_URL=http://localhost:1234/v1 LLM_MODEL=your-model-name cargo run --release
+   ```
+
+   On Windows PowerShell:
+
+   ```powershell
+   $env:LLM_BASE_URL = "http://localhost:1234/v1"; $env:LLM_MODEL = "your-model-name"; cargo run --release
+   ```
+
+3. Ask the agent about the active step: the answer comes back with `source: "llm"`.
+4. Stop the LM Studio server and ask again: the answer comes back with `source: "fallback"`,
+   `degraded: true` and a note naming the failure. The UI shows the banner. Nothing breaks.
+
+`LLM_API_KEY` is read from the environment if you use a hosted endpoint. It is never committed,
+never logged, and never stored by the service.
+
 ## The five core capabilities, and where they live
 
 | Capability | Where |
