@@ -257,15 +257,40 @@ impl Enricher {
         if !resolves_publicly(&host).await { return false; }
         matches!(self.inner.http.get(url).header("Accept-Language", "en").send().await, Ok(r) if r.status().is_success())
     }
-    /// Playlist title when Spotify knows the playlist.
-    async fn check_spotify(&self, id: &str) -> Option<String> {
+    /// Ask Spotify's public oEmbed endpoint whether a playlist exists.
+    pub async fn spotify(&self, id: &str) -> Spotify {
         let base = std::env::var("SPOTIFY_OEMBED_URL").ok().filter(|b| !b.is_empty()).unwrap_or_else(|| "https://open.spotify.com/oembed".into());
-        let r = self.inner.http.get(base).query(&[("url", format!("https://open.spotify.com/playlist/{id}"))]).send().await.ok()?;
-        if !r.status().is_success() { return None; }
-        let v: Value = r.json().await.ok()?;
-        Some(v["title"].as_str().unwrap_or("").chars().take(80).collect())
+        let r = match self.inner.http.get(base).query(&[("url", format!("https://open.spotify.com/playlist/{id}"))]).send().await { Ok(r) => r, Err(_) => return Spotify::Unreachable };
+        if r.status().is_success() {
+            let title = r.json::<Value>().await.ok().and_then(|v| v["title"].as_str().map(|t| t.chars().take(80).collect::<String>())).unwrap_or_default();
+            Spotify::Found(title)
+        } else if r.status().is_client_error() { Spotify::Missing } else { Spotify::Unreachable }
+    }
+    async fn check_spotify(&self, id: &str) -> Option<String> { match self.spotify(id).await { Spotify::Found(t) => Some(t), _ => None } }
+
+    /// Drops playlists Spotify says don't exist (cached: valid for a week, missing for a day). Unreachable → keep, don't cache.
+    pub async fn healthy_playlists<T: Send + 'static>(&self, pool: &Db, items: Vec<T>, id_of: impl Fn(&T) -> &str) -> Vec<T> {
+        let now = now_ms();
+        let mut verdicts: Vec<Option<bool>> = Vec::with_capacity(items.len());
+        let mut todo = vec![];
+        for (i, it) in items.iter().enumerate() {
+            let known = db::playlist_status_get(pool, id_of(it)).await.ok().flatten().filter(|(ok, at)| now - at < if *ok { 7 * 86_400_000 } else { 86_400_000 });
+            verdicts.push(known.map(|(ok, _)| ok));
+            if known.is_none() { todo.push(i); }
+        }
+        let checks = join_all(todo.iter().map(|&i| self.spotify(id_of(&items[i])))).await;
+        for (&i, c) in todo.iter().zip(checks) {
+            match c {
+                Spotify::Found(_) => { let _ = db::playlist_status_put(pool, id_of(&items[i]), true).await; verdicts[i] = Some(true); }
+                Spotify::Missing => { let _ = db::playlist_status_put(pool, id_of(&items[i]), false).await; verdicts[i] = Some(false); }
+                Spotify::Unreachable => verdicts[i] = Some(true),
+            }
+        }
+        items.into_iter().zip(verdicts).filter(|(_, v)| *v != Some(false)).map(|(it, _)| it).collect()
     }
 }
+
+pub enum Spotify { Found(String), Missing, Unreachable }
 
 pub fn build_prompt(b: &Brief, today: String, cutoff: &str, themes: &[String], known: &[String]) -> (String, String) {
     let system = format!("You are the content curator of Waypoint, a career-learning app. Today is {today}. Reply with ONE JSON object and nothing else. \

@@ -106,6 +106,8 @@ were written from memory and are not re-checked at runtime unless the AI refresh
   are resolved server-side: search → candidate IDs → oEmbed check that the video exists/is embeddable → cached in
   `video_cache` (negative results cached for 24 h) and written back to the goal. If resolution is impossible the
   card degrades to an honestly-labelled "Search on YouTube" link instead of a broken player.
+* **Playlist health** — every playlist id is checked against Spotify's public oEmbed endpoint when recommendations load (cached in `playlist_status`:
+  valid for a week, missing for a day). Playlists Spotify reports as not found are hidden automatically; if Spotify can't be reached they are kept.
 * **Spotify** — each goal has a `theme` (focus, calm, energetic, jazz, …) chosen from the template, or by the model
   for custom careers. Playlists live in the `playlists` / `playlist_themes` tables and are shown as embedded
   Spotify players; a cook gets *Dinner Jazz*, an AI engineer gets focus/electronic lists, and so on.

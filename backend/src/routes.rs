@@ -392,7 +392,9 @@ async fn recommendations(State(st): State<AppState>, Path(id): Path<String>, Que
         id: d["id"].as_str()?.into(), name: d["name"].as_str().unwrap_or("Playlist").into(), blurb: d["blurb"].as_str().unwrap_or("").into(), mood: d["mood"].as_str().unwrap_or("learn").into() })).collect();
     playlists.retain(|p| !ai_lists.iter().any(|a| a.id == p.id));
     ai_lists.extend(playlists);
-    let playlists = ai_lists;
+    // hide playlists Spotify reports as not found (checked via its public oEmbed endpoint, cached in the DB)
+    let all_lists = ai_lists.clone();
+    let playlists = tokio::time::timeout(Duration::from_secs(4), st.enricher.healthy_playlists(&st.db, ai_lists, |p| p.id.as_str())).await.unwrap_or(all_lists);
     let moods = db::config_value(&st.db, "moods").await?;
     let default_mood = match plan.next().map(|s| s.kind.as_str()) { Some("build") => "build", Some("review") => "review", _ => "learn" };
     let ai_videos = db::goal_content(&st.db, &key, "video").await?;

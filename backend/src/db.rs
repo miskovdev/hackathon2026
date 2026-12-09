@@ -69,6 +69,15 @@ pub async fn seed(pool: &Db) -> Result<()> {
         }
         meta_set(pool, "influencers_v1", "1").await?;
     }
+    if meta_get(pool, "playlists_v2").await?.is_none() {
+        // "Productive Morning" pointed at a playlist id that does not exist ("not found" in the Practice mood): swap in Lofi Beats
+        let mut tx = pool.begin().await?;
+        sqlx::query("INSERT OR IGNORE INTO playlists(id,name,blurb) VALUES('37i9dQZF1DWWQRwui0ExPn','Lofi Beats','Mellow lo-fi beats for steady practice and repetition.')").execute(&mut *tx).await?;
+        sqlx::query("UPDATE OR IGNORE playlist_themes SET playlist_id='37i9dQZF1DWWQRwui0ExPn' WHERE playlist_id='37i9dQZF1DX6T5dWVv97mp'").execute(&mut *tx).await?;
+        sqlx::query("DELETE FROM playlists WHERE id='37i9dQZF1DX6T5dWVv97mp'").execute(&mut *tx).await?;
+        tx.commit().await?;
+        meta_set(pool, "playlists_v2", "1").await?;
+    }
     if meta_get(pool, "demo_users_seeded").await?.is_none() {
         seed_demo_users(pool).await.context("seeding demo users")?;
         meta_set(pool, "demo_users_seeded", "1").await?;
@@ -465,4 +474,14 @@ pub struct InfluencerRow { pub name: String, pub platform: String, pub url: Stri
 pub async fn influencers(pool: &Db) -> Result<Vec<InfluencerRow>> {
     Ok(sqlx::query("SELECT name,platform,url,why,tags FROM influencers ORDER BY id").fetch_all(pool).await?.into_iter()
         .map(|r| InfluencerRow { name: r.get("name"), platform: r.get("platform"), url: r.get("url"), why: r.get("why"), tags: tags(&r.get::<String, _>("tags")) }).collect())
+}
+
+/* ───────── playlist health ───────── */
+pub async fn playlist_status_get(pool: &Db, id: &str) -> Result<Option<(bool, i64)>> {
+    Ok(sqlx::query("SELECT ok,checked_at FROM playlist_status WHERE playlist_id=?").bind(id).fetch_optional(pool).await?.map(|r| (r.get::<i64, _>("ok") != 0, r.get::<i64, _>("checked_at"))))
+}
+pub async fn playlist_status_put(pool: &Db, id: &str, ok: bool) -> Result<()> {
+    sqlx::query("INSERT INTO playlist_status(playlist_id,ok,checked_at) VALUES(?,?,?) ON CONFLICT(playlist_id) DO UPDATE SET ok=excluded.ok,checked_at=excluded.checked_at")
+        .bind(id).bind(ok as i64).bind(now_ms()).execute(pool).await?;
+    Ok(())
 }

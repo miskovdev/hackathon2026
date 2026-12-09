@@ -23,3 +23,5 @@ CREATE TABLE IF NOT EXISTS influencers (
   id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, platform TEXT NOT NULL, url TEXT NOT NULL UNIQUE,
   why TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '[]'
 );
+-- Result of checking each playlist id against Spotify's public oEmbed endpoint (ok = 0 hides it from the UI until re-checked).
+CREATE TABLE IF NOT EXISTS playlist_status (playlist_id TEXT PRIMARY KEY, ok INTEGER NOT NULL, checked_at INTEGER NOT NULL);
