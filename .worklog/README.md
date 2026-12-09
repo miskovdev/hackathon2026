@@ -91,7 +91,7 @@ Don't squash, rebase or force-push your history, because that removes the link b
 - **Choice:** timeout with one retry, then a deterministic fallback. Every agent payload carries `source` (`llm` | `fallback`) and `degraded`, and the UI shows the note when the call failed.
 - **Why:** the failure path is the scored part, so it must be visible and provable on screen: stop the model server mid-demo and the answer is still correct, marked as degraded. The fallback is the skill graph plus level arithmetic, so it is not a canned string. I also validate the ids the model returns against the graph, so an invented skill id is dropped. Trade-off: no cache, so a failing model costs the full timeout.
 - **Agent's role:** the agent wrote the HTTP client, the strict-JSON prompt and the fence-stripping parser. I added the id validation, the retry budget, and the rule that `explain` cannot return an error.
-- **Commits:** `8d9d21f` (client, retry, fallback), `fc6f13b` (agents never fail to the UI), `f54e827` (fallback asserted with no LLM configured)
+- **Commits:** `8d9d21f` (client, retry, fallback), `fc6f13b` (agents never fail to the UI), `f54e827` (fallback asserted with no LLM configured), `fb594c0` (envelope unwrapped, so a real model reply is used)
 - **Looking back:** same. A per-skill cache and a "retry this answer" button would be the next step.
 
 ---
