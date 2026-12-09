@@ -149,6 +149,7 @@ pub fn gap(
             required_level: r.required_level,
             current_level: current,
             reason: r.reason.clone(),
+            prerequisite_of: r.prerequisite_of,
         };
         if current >= r.required_level {
             covered.push(item);

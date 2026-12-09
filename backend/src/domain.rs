@@ -81,6 +81,8 @@ pub struct GapItem {
     pub required_level: u8,
     pub current_level: u8,
     pub reason: String,
+    /// The skill that pulled this one in as a prerequisite, if it did.
+    pub prerequisite_of: Option<SkillId>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -195,7 +197,7 @@ pub enum DomainError {
     #[error("skill {0} is not in the skill graph")]
     SkillNotFound(SkillId),
     #[error("role {0} not found")]
-    RoleNotFound(RoleId),
+    RoleNotFound(String),
     #[error("step {0} is not in the current path")]
     StepNotFound(StepId),
     #[error("level must be between {MIN_LEVEL} and {MAX_LEVEL}, got {0}")]
