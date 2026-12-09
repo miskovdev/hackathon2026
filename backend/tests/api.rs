@@ -1,7 +1,7 @@
 use axum::body::Body;
 use axum::http::{Method, Request};
 use axum::Router;
-use beyond::{agent, api, graph::SkillGraph, store::Store};
+use beyond::{agent, api, config, graph::SkillGraph, store::Store};
 use serde_json::Value;
 use std::sync::Arc;
 use tower::ServiceExt;
@@ -11,10 +11,14 @@ use tower::ServiceExt;
 async fn app() -> Router {
     let store = Store::open_in_memory().await.expect("store");
     let graph = store.graph().await.expect("graph");
+    // Settings::empty() keeps the tests deterministic: no .env, so the agent layer is
+    // graph-only and every answer is the fallback.
+    let settings = config::Settings::empty();
     api::router(api::App {
         store: Arc::new(store),
         graph,
-        agent: Arc::new(agent::Agent::from_env()),
+        agent: Arc::new(agent::Agent::from_settings(&settings)),
+        settings,
     })
 }
 
@@ -291,6 +295,9 @@ async fn removing_a_required_skill_shows_up_as_removed_steps() {
     )
     .await;
     assert_eq!(status, 200);
+    // add_extra answers with the profile, so the goal is still the role preset
+    assert_eq!(after["id"], user);
+    assert_eq!(after["goal"]["label"], "Data Engineer");
     let (_, with_numpy) = call(
         app.clone(),
         Method::POST,

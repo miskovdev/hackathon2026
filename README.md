@@ -29,7 +29,10 @@ cargo run --release
 Open `http://127.0.0.1:8080`. The SQLite file `beyond.db` is created next to the binary and
 seeded from `backend/data/skills.json`.
 
-Optional environment (all defaults work, no key needed):
+Configuration lives in `.env` at the repo root. Copy `.env.example` to `.env` (gitignored) and
+fill in; every default works with an empty file, so the service runs with no configuration at
+all. A variable set in the shell overrides the file, so a single run can be changed without
+editing `.env`. `/api/health` reports which source each value came from.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -43,6 +46,7 @@ Optional environment (all defaults work, no key needed):
 | `UI_DIST` | `../frontend/dist` | where the built UI lives |
 
 **No secrets are stored anywhere** — not in the repo, not in the database, not in `.env`.
+`.env.example` is the committed template; it contains no key.
 
 For the frontend dev server (hot reload), `npm run dev` in `frontend/` proxies `/api` to the Rust
 service.
@@ -52,16 +56,18 @@ service.
 The agent layer talks to any OpenAI-compatible endpoint. For the demo I used LM Studio:
 
 1. Start LM Studio and turn on the local server (it listens on `http://localhost:1234/v1`).
-2. Run the service with the model picked in LM Studio:
+2. Put the model you loaded in LM Studio into `.env` at the repo root:
 
-   ```bash
-   LLM_BASE_URL=http://localhost:1234/v1 LLM_MODEL=your-model-name cargo run --release
+   ```
+   LLM_BASE_URL=http://localhost:1234/v1
+   LLM_MODEL=your-model-name
    ```
 
-   On Windows PowerShell:
+   Then run the service:
 
-   ```powershell
-   $env:LLM_BASE_URL = "http://localhost:1234/v1"; $env:LLM_MODEL = "your-model-name"; cargo run --release
+   ```bash
+   cd backend
+   cargo run --release
    ```
 
 3. Ask the agent about the active step: the answer comes back with `source: "llm"`.

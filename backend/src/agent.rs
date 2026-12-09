@@ -1,8 +1,8 @@
+use crate::config::Settings;
 use crate::domain::{GoalMatch, SkillId, Source};
 use crate::fallback;
 use crate::graph::SkillGraph;
 use std::collections::HashMap;
-use std::env;
 use std::time::Duration;
 
 /// Configuration for the OpenAI-compatible endpoint. No key is required for a local
@@ -31,21 +31,13 @@ pub enum AgentError {
 }
 
 impl Agent {
-    pub fn from_env() -> Self {
-        let cfg = env::var("LLM_BASE_URL").ok().map(|base_url| Config {
+    pub fn from_settings(settings: &Settings) -> Self {
+        let cfg = settings.get("LLM_BASE_URL").map(|base_url| Config {
             base_url,
-            model: env::var("LLM_MODEL").unwrap_or_else(|_| "local".to_string()),
-            api_key: env::var("LLM_API_KEY").ok().filter(|v| !v.is_empty()),
-            timeout: Duration::from_secs(
-                env::var("LLM_TIMEOUT_SECS")
-                    .ok()
-                    .and_then(|v| v.parse().ok())
-                    .unwrap_or(20),
-            ),
-            retries: env::var("LLM_RETRIES")
-                .ok()
-                .and_then(|v| v.parse().ok())
-                .unwrap_or(1),
+            model: settings.get_with("LLM_MODEL", "local"),
+            api_key: settings.get("LLM_API_KEY"),
+            timeout: Duration::from_secs(settings.number("LLM_TIMEOUT_SECS", 20)),
+            retries: settings.number("LLM_RETRIES", 1) as u32,
         });
         Agent {
             cfg,

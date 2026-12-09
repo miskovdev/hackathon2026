@@ -104,9 +104,36 @@ Don't squash, rebase or force-push your history, because that removes the link b
 - **Options considered:** an OpenAI cloud key in `.env`; a local LM Studio server; no LLM at all.
 - **Choice:** `LLM_BASE_URL`/`LLM_MODEL`/`LLM_API_KEY` read from the environment, key optional, and the service is fully functional with no LLM configured.
 - **Why:** nothing secret is committed, the demo runs offline, and killing the local server is the deterministic way to show the degraded path in the video. Trade-off: a local model is weaker than a cloud model, so the LLM answers are plainer.
-- **Agent's role:** the agent proposed reading a key from `.env` and adding it to the README. I removed that; the rules ban committed secrets and `.env` values.
+- **Agent's role:** the agent proposed committing a `.env` with the key in it and documenting
+  that in the README. I refused: the rules ban committed secrets, so the key stays in the shell
+  and `.env` is gitignored with a committed template. See D7.
 - **Commits:** `5c1fedf` (config table in the README), `8d9d21f` (env-only config, key optional)
 - **Looking back:** same.
+
+### D7. Configuration comes from `.env` at the repo root, with the shell overriding it
+
+- **When:** day 1
+- **Area:** configuration
+- **Context:** D6 left every knob as an environment variable, which is painful on Windows: the
+  demo needs eight variables set per run, and anyone cloning the repo has to guess them. The
+  rules ban committed `.env` values.
+- **Options considered:** a committed `.env` (fast, and a rule breach); command-line flags;
+  `.env` gitignored with a committed `.env.example` template.
+- **Choice:** `Settings::load()` finds `.env` by walking up from the working directory, parses
+  it with `dotenvy` **without** writing into the process environment, and lets a shell variable
+  override any key for a single run. `.env.example` is committed with no secret; `.env` is
+  gitignored.
+- **Why:** one file sets up the device, a single run can override one key, and the health
+  endpoint reports which source each value came from — visible proof that nothing is
+  hard-coded. Reading the file with `from_filename_iter` is what keeps that report honest:
+  `dotenvy::dotenv()` injects the file into the environment, so `source()` would have reported
+  every file value as coming from the shell.
+- **Agent's role:** the agent wrote `config.rs` and wired it into the store, the router and the
+  agent layer. It first used `dotenvy::dotenv()`, which made the source report wrong; I caught
+  that on the health endpoint, and the parent-walk is the agent's fix.
+- **Commits:** `` (config module, `.env.example`, health source)
+- **Looking back:** same. A committed `.env` would have made the run guide one line shorter, and
+  it is the kind of shortcut I am not allowed to take.
 
 ## Anything else
 

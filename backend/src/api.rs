@@ -1,4 +1,5 @@
 use crate::agent::Agent;
+use crate::config::Settings;
 use crate::domain::*;
 use crate::graph::{self, status_from_str, status_str, SkillGraph};
 use crate::store::Store;
@@ -15,6 +16,7 @@ pub struct App {
     pub store: Arc<Store>,
     pub graph: SkillGraph,
     pub agent: Arc<Agent>,
+    pub settings: Settings,
 }
 
 pub type Shared = Arc<App>;
@@ -39,13 +41,12 @@ pub fn router(app: App) -> Router {
             post(complete_step),
         )
         .route("/api/agent/explain", post(explain))
-        .route("/api/agent/goal", post(match_goal))
-        .with_state(shared);
+        .route("/api/agent/goal", post(match_goal));
 
     // The Rust binary serves the built UI, so one port is the whole service.
-    let ui_root = std::env::var("UI_DIST").unwrap_or_else(|_| "../frontend/dist".to_string());
+    let ui_root = shared.settings.get_with("UI_DIST", "../frontend/dist");
     let ui = ServeDir::new(&ui_root).fallback(ServeFile::new(format!("{ui_root}/index.html")));
-    api.fallback_service(ui)
+    api.with_state(shared).fallback_service(ui)
 }
 
 /// Domain errors carry their own status; the JSON shape is fixed for the frontend.
@@ -125,8 +126,10 @@ struct GoalMatchInput {
 async fn health(State(app): State<Shared>) -> Json<serde_json::Value> {
     Json(serde_json::json!({
         "status": "ok",
-        "llm_enabled": app.agent.enabled(),
+        "llm_enabled": app.settings.llm_enabled(),
         "llm_model": app.agent.model(),
+        "llm_config_from": app.settings.source("LLM_BASE_URL"),
+        "ui_dist": app.settings.get_with("UI_DIST", "../frontend/dist"),
     }))
 }
 
