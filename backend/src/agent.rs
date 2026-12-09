@@ -87,9 +87,12 @@ impl Agent {
                     let text = res.text().await.map_err(|e| AgentError::Transport {
                         reason: e.to_string(),
                     })?;
-                    match parse_json(&text) {
+                    match reply_from(&text) {
                         Some(value) => return Ok(value),
-                        None => last_error = AgentError::Unusable,
+                        None => {
+                            tracing::debug!("unusable reply: {text}");
+                            last_error = AgentError::Unusable
+                        }
                     }
                 }
                 Err(e) => {
@@ -154,6 +157,7 @@ impl Agent {
                 &prompt,
             )
             .await?;
+        tracing::debug!("model reply keys: {value}");
         let summary = string_field(&value, "summary").ok_or(AgentError::Unusable)?;
         let focus = value
             .get("focus")
@@ -187,9 +191,6 @@ impl Agent {
             })
             .unwrap_or_default();
         let exercise = string_field(&value, "exercise").ok_or(AgentError::Unusable)?;
-        if resources.is_empty() {
-            return Err(AgentError::Unusable);
-        }
         Ok(crate::domain::ExplainPayload {
             skill_id,
             source: Source::Llm,
@@ -241,6 +242,7 @@ impl Agent {
                 &prompt,
             )
             .await?;
+        tracing::debug!("goal reply: {value}");
         let label = string_field(&value, "label").ok_or(AgentError::Unusable)?;
         let mut matches: Vec<GoalMatch> = value
             .get("skills")
@@ -295,6 +297,22 @@ fn string_field(value: &serde_json::Value, key: &str) -> Option<String> {
         .map(|s| s.to_string())
 }
 
+/// An OpenAI-compatible endpoint answers with an envelope: the model's reply is the string
+/// at `choices[0].message.content`. Take that string out, then take JSON out of it, because
+/// models wrap the reply in prose or code fences. A plain-JSON reply (no envelope) is used
+/// as it is.
+fn reply_from(body: &str) -> Option<serde_json::Value> {
+    let envelope = serde_json::from_str::<serde_json::Value>(body).ok()?;
+    let content = envelope
+        .get("choices")?
+        .as_array()?
+        .first()?
+        .get("message")?
+        .get("content")?
+        .as_str()?;
+    parse_json(content)
+}
+
 /// Models sometimes wrap the reply in prose or code fences. Take the JSON object out.
 fn parse_json(text: &str) -> Option<serde_json::Value> {
     let start = text.find('{')?;
@@ -314,6 +332,21 @@ mod tests {
         let text = "```json\n{\"summary\": \"SQL\", \"focus\": []}\n```";
         let value = parse_json(text).expect("json");
         assert_eq!(string_field(&value, "summary").unwrap(), "SQL");
+    }
+
+    #[test]
+    fn the_openai_envelope_is_unwrapped_before_parsing() {
+        // the reply is a string inside the envelope, fenced, and must survive both layers
+        let body = r#"{"choices":[{"message":{"content":"```json\n{\"summary\": \"SQL\", \"exercise\": \"write joins\"}\n```"},"finish_reason":"stop"}],"usage":{"total_tokens":700}}"#;
+        let value = reply_from(body).expect("json");
+        assert_eq!(string_field(&value, "summary").unwrap(), "SQL");
+        assert_eq!(string_field(&value, "exercise").unwrap(), "write joins");
+    }
+
+    #[test]
+    fn an_empty_envelope_is_not_usable() {
+        let body = r#"{"choices":[{"message":{"content":""}}]}"#;
+        assert!(reply_from(body).is_none());
     }
 
     #[test]

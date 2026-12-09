@@ -39,7 +39,7 @@ editing `.env`. `/api/health` reports which source each value came from.
 | `LLM_BASE_URL` | unset | OpenAI-compatible base URL, e.g. `http://localhost:1234/v1`. Unset = graph only. |
 | `LLM_MODEL` | `local` | model name sent to the endpoint |
 | `LLM_API_KEY` | unset | sent as `Bearer` only if set; never committed |
-| `LLM_TIMEOUT_SECS` | `20` | per-call timeout |
+| `LLM_TIMEOUT_SECS` | `20` | per-call timeout. A reasoning model needs `60`: the long goal prompt plus its thinking does not fit in 20s, and the call falls back |
 | `LLM_RETRIES` | `1` | retries before the fallback |
 | `DB_PATH` | `beyond.db` | SQLite file |
 | `BIND_ADDR` | `127.0.0.1:8080` | listen address |
