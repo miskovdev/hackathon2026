@@ -53,7 +53,3 @@ cd backend && cargo run --release # API + UI on http://127.0.0.1:8080
 cd frontend && npm run build      # type-check + build; dist/ is served by the Rust binary
 ```
 
-## Model
-
-OpenCode with Qwen 3.8 Flash Next. The agent feature in the product uses an
-OpenAI-compatible endpoint set by `LLM_BASE_URL` (LM Studio local server for the demo).
