@@ -104,10 +104,11 @@ cd backend
 cargo test
 ```
 
-19 tests, all passing: 13 unit tests over the graph rules (prerequisite expansion, gap
-buckets, path order, blocking, the diff), the SQLite store, and the agent layer; 6 integration
-tests that drive the five capabilities through the HTTP API with no LLM configured, including
-the degraded fallback and the error shapes. `cargo fmt` and `cargo clippy` are clean.
+21 tests, all passing: 15 unit tests over the graph rules (prerequisite expansion, gap
+buckets, path order, blocking, the diff), the SQLite store, the agent layer, and the config
+loader; 6 integration tests that drive the five capabilities through the HTTP API with no LLM
+configured, including the degraded fallback and the error shapes. `cargo fmt` and
+`cargo clippy` are clean.
 
 ## Layout
 
@@ -115,8 +116,10 @@ the degraded fallback and the error shapes. `cargo fmt` and `cargo clippy` are c
 backend/   Rust: Axum API, SQLite store, skill graph, agent layer, static UI
 frontend/  Vue 3 + Vite + TypeScript interface
 contract.md  the API contract the frontend is written against
+.env.example  config template; .env is local and gitignored
 .worklog/  decision log, linked to commits by Decision: Dn trailers
 AGENTS.md  agent configuration for this repo
+agent-logs/  OpenCode session transcripts, with paths, emails and account ids removed
 ```
 
 `contract.md` is the boundary between the two halves: the frontend is written against it and
