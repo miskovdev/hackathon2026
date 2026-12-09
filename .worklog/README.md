@@ -156,7 +156,7 @@ Don't squash, rebase or force-push your history, because that removes the link b
   API that every fetch reaches a contract endpoint. The agent also fetched the Spotify
   playlist pages to confirm the embed ids are live; the human set the rule that the UI
   invents no endpoint.
-- **Commits:** this commit
+- **Commits:** `c296085` (html UI, run guide, `.env.example`, this entry)
 - **Looking back:** same. A headless test driving the HTML UI through the five capabilities
   would close the gap the Vue app has (see "Anything else").
 
