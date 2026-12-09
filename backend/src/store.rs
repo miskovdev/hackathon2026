@@ -1,4 +1,5 @@
-use crate::domain::{DomainError, Role, RoleSkill, SkillGraph, SkillId, UserId};
+use crate::domain::{DomainError, Role, RoleSkill, Skill, SkillId, UserId};
+use crate::graph::SkillGraph;
 use crate::seed::ROLES;
 use rusqlite::{params, Connection};
 use std::collections::HashMap;
@@ -100,7 +101,7 @@ impl Store {
         drop(guard);
         Ok(SkillGraph::new(
             rows.into_iter()
-                .map(|r| crate::domain::Skill {
+                .map(|r| Skill {
                     id: r.id,
                     name: r.name,
                     parent_id: r.parent_id,
@@ -110,7 +111,7 @@ impl Store {
     }
 
     pub async fn roles(&self) -> Result<Vec<Role>, DomainError> {
-        let guard = self.conn.lock().await;
+        let mut guard = self.conn.lock().await;
         let mut stmt = guard
             .prepare("SELECT id, name, description FROM roles ORDER BY id")
             .map_err(storage_err)?;

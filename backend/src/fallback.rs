@@ -1,4 +1,5 @@
-use crate::domain::{ExplainPayload, GoalMatch, GoalMatchPayload, Resource, SkillGraph, SkillId, Source};
+use crate::domain::{ExplainPayload, GoalMatch, GoalMatchPayload, Resource, SkillId, Source};
+use crate::graph::SkillGraph;
 use std::collections::HashMap;
 
 /// Deterministic answers for the agent feature. The LLM is the upgrade; this is the

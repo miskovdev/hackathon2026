@@ -1,5 +1,6 @@
-use crate::domain::{DomainError, GoalMatch, Role, RoleSkill, SkillGraph, SkillId, Source};
+use crate::domain::{GoalMatch, GoalMatchPayload, Resource, SkillId, Source};
 use crate::fallback;
+use crate::graph::SkillGraph;
 use std::collections::HashMap;
 use std::env;
 use std::time::Duration;
