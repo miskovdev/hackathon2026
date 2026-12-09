@@ -131,7 +131,7 @@ Don't squash, rebase or force-push your history, because that removes the link b
 - **Agent's role:** the agent wrote `config.rs` and wired it into the store, the router and the
   agent layer. It first used `dotenvy::dotenv()`, which made the source report wrong; I caught
   that on the health endpoint, and the parent-walk is the agent's fix.
-- **Commits:** `` (config module, `.env.example`, health source)
+- **Commits:** `81d16e5` (config module, `.env.example`, health source)
 - **Looking back:** same. A committed `.env` would have made the run guide one line shorter, and
   it is the kind of shortcut I am not allowed to take.
 
