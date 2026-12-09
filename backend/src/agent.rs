@@ -86,25 +86,43 @@ impl Agent {
         Agent { cfg, http }
     }
 
-    /// One LLM round-trip. Errors are plain strings that never contain the key or the response body.
+    /// One LLM round-trip. Errors are plain strings that never contain the key.
+    /// For HTTP errors the provider's own `error.message` is included (key redacted, truncated) so a 400 is diagnosable.
     pub async fn complete(&self, system: &str, user: &str, json_out: bool) -> Result<String, String> {
         let key = self.cfg.api_key.as_deref().ok_or("AI is not configured (set AI_API_KEY in .env)")?;
-        let (url, req) = if self.cfg.provider == "anthropic" {
-            let url = format!("{}/v1/messages", self.cfg.base_url);
-            let body = json!({"model": self.cfg.model, "max_tokens": 1800, "temperature": 0.2, "system": system, "messages": [{"role": "user", "content": user}]});
-            (url.clone(), self.http.post(url).header("x-api-key", key).header("anthropic-version", "2023-06-01").json(&body))
-        } else {
-            let url = format!("{}/chat/completions", self.cfg.base_url);
-            let mut body = json!({"model": self.cfg.model, "temperature": 0.2, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]});
-            if json_out && self.cfg.json_mode { body["response_format"] = json!({"type": "json_object"}); }
-            (url.clone(), self.http.post(url).bearer_auth(key).json(&body))
-        };
-        let _ = url;
-        let res = req.send().await.map_err(|e| if e.is_timeout() { "model timed out".to_string() } else if e.is_connect() { "model unreachable".to_string() } else { "model request failed".to_string() })?;
-        if !res.status().is_success() { return Err(format!("model returned HTTP {}", res.status().as_u16())); }
-        let v: Value = res.json().await.map_err(|_| "model returned invalid JSON".to_string())?;
-        let text = if self.cfg.provider == "anthropic" { v["content"][0]["text"].as_str() } else { v["choices"][0]["message"]["content"].as_str() };
-        text.map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).ok_or_else(|| "model returned an empty answer".to_string())
+        let anthropic = self.cfg.provider == "anthropic";
+        // Newer OpenAI models (gpt-5 family, o-series) reject `temperature` and `max_tokens`, so the OpenAI-style
+        // request sticks to model + messages (+ response_format, dropped automatically if the server refuses it).
+        let mut use_json_mode = !anthropic && json_out && self.cfg.json_mode;
+        for attempt in 0..2 {
+            let req = if anthropic {
+                let url = format!("{}/v1/messages", self.cfg.base_url);
+                let body = json!({"model": self.cfg.model, "max_tokens": 1800, "system": system, "messages": [{"role": "user", "content": user}]});
+                self.http.post(url).header("x-api-key", key).header("anthropic-version", "2023-06-01").json(&body)
+            } else {
+                let url = format!("{}/chat/completions", self.cfg.base_url);
+                let mut body = json!({"model": self.cfg.model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]});
+                if use_json_mode { body["response_format"] = json!({"type": "json_object"}); }
+                self.http.post(url).bearer_auth(key).json(&body)
+            };
+            let res = req.send().await.map_err(|e| if e.is_timeout() { "model timed out".to_string() } else if e.is_connect() { "model unreachable".to_string() } else { "model request failed".to_string() })?;
+            let status = res.status();
+            if !status.is_success() {
+                let raw = res.text().await.unwrap_or_default();
+                let detail = provider_error(&raw, key);
+                // 400 with JSON mode on: some servers/models don't support response_format. Retry once without it.
+                if status.as_u16() == 400 && use_json_mode && attempt == 0 {
+                    tracing::warn!("model rejected response_format ({detail}); retrying without JSON mode");
+                    use_json_mode = false;
+                    continue;
+                }
+                return Err(match detail.as_str() { "" => format!("model returned HTTP {}", status.as_u16()), d => format!("model returned HTTP {}: {d}", status.as_u16()) });
+            }
+            let v: Value = res.json().await.map_err(|_| "model returned invalid JSON".to_string())?;
+            let text = if anthropic { v["content"][0]["text"].as_str() } else { v["choices"][0]["message"]["content"].as_str() };
+            return text.map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).ok_or_else(|| "model returned an empty answer".to_string());
+        }
+        Err("model request failed".into())
     }
 
     /// timeout → retry once → rule-based fallback. Never fails.
@@ -124,6 +142,16 @@ impl Agent {
         }
         AgentResult { data: rules(), source: "fallback", error: Some(last) }
     }
+}
+
+/// Pull `error.message` out of a provider error body; never echo the whole body, never the key.
+fn provider_error(raw: &str, key: &str) -> String {
+    let v: Value = serde_json::from_str(raw).unwrap_or(Value::Null);
+    let msg = v["error"]["message"].as_str().or_else(|| v["error"].as_str()).or_else(|| v["message"].as_str()).unwrap_or("");
+    let mut msg = if key.len() >= 4 { msg.replace(key, "[redacted]") } else { msg.to_string() };
+    msg = msg.split_whitespace().collect::<Vec<_>>().join(" ");
+    if msg.chars().count() > 200 { msg = msg.chars().take(200).collect::<String>() + "…"; }
+    msg
 }
 
 fn extract_json(text: &str) -> Option<Value> {
@@ -447,6 +475,17 @@ impl Agent {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn provider_error_is_short_and_redacted() {
+        let raw = r#"{"error":{"message":"Unsupported value: 'temperature' does not support 0.2 with this model. Key sk-secret-123 is bad"}}"#;
+        let d = provider_error(raw, "sk-secret-123");
+        assert!(d.starts_with("Unsupported value: 'temperature'"));
+        assert!(!d.contains("sk-secret-123"));
+        assert_eq!(provider_error("<html>oops</html>", "sk-secret-123"), "");
+        let long = format!(r#"{{"error":{{"message":"{}"}}}}"#, "x".repeat(500));
+        assert!(provider_error(&long, "k").chars().count() <= 201);
+    }
+
     use super::*;
 
     fn cat() -> Catalog {

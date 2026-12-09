@@ -56,6 +56,11 @@ is the committed template.
 * **Failure behaviour:** timeout / HTTP error / garbage → retry once → deterministic rule-based fallback.
   Responses are `{ data, source: "model" | "fallback", error }`, and the UI says which one answered and why.
   With no key configured the agent runs in fallback mode permanently.
+* **Newer models (gpt-5 family, o-series):** requests send only `model` + `messages` (+ `response_format`), because these
+  models reject `temperature`/`max_tokens` with HTTP 400. If a server rejects `response_format` the call is retried
+  once without it. Reasoning models can be slow — raise `AI_TIMEOUT_SECS` (e.g. 60) if you see "model timed out".
+* **Diagnosing errors:** when the provider answers with an error, the UI/`error` field shows its message
+  (e.g. `model returned HTTP 400: Unsupported parameter …`), with your key redacted and the text truncated.
 * **Test the fallback:** tick *Simulate LLM outage* in the Goal or Coach UI, or just leave `AI_API_KEY` empty.
 
 ## Videos and music
@@ -89,7 +94,7 @@ is the committed template.
 ## Tests
 
 ```bash
-cd backend && cargo test      # 28 tests: planner engine, agent (fallback, validation, key redaction), YouTube parser, API
+cd backend && cargo test      # 29 tests: planner engine, agent (fallback, validation, key redaction), YouTube parser, API
 ```
 
 The API tests include a parity test that pins the planner's numbers to those of the original JS demo.
