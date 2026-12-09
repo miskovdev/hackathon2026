@@ -19,10 +19,10 @@ Don't squash, rebase or force-push your history, because that removes the link b
 | | |
 |---|---|
 | Stack you built in | Rust (Far tier for a PHP home stack) |
-| Interface (API, CLI, UI, other) | REST API + web UI; the Rust binary serves the built Vue app from one port |
+| Interface (API, CLI, UI, other) | REST API + web UI from one port: the built Vue app (`frontend/`) and a plain-HTML demo UI (`html/`), picked by `UI_DIST` |
 | Coding agent(s) and model(s) | OpenCode, Qwen 3.8 Flash Next |
 | LLM used in the agent feature | Any OpenAI-compatible endpoint, via `LLM_BASE_URL` (LM Studio local server for the demo) |
-| Extensions built, if any | Free-text goal matching, extras add/remove, per-goal path history, degraded-source flag in every agent payload |
+| Extensions built, if any | Free-text goal matching, extras add/remove, per-goal path history, degraded-source flag in every agent payload, plain-HTML demo UI with a study kit (videos, movies, articles, Spotify embed), vertical/horizontal role filters, prefill demo data |
 
 ## Decisions
 
@@ -134,6 +134,31 @@ Don't squash, rebase or force-push your history, because that removes the link b
 - **Commits:** `81d16e5` (config module, `.env.example`, health source)
 - **Looking back:** same. A committed `.env` would have made the run guide one line shorter, and
   it is the kind of shortcut I am not allowed to take.
+
+### D8. The demo UI is plain HTML/CSS/JS, served by the Rust binary
+
+- **When:** day 1
+- **Area:** interface
+- **Context:** the video must show the five capabilities on screen, and running the demo
+  currently costs two commands (`npm run build`, then `cargo run`). The demo layer must stay
+  thin: no UI library, no state library, no HTTP client library.
+- **Options considered:** keep only the Vue app; a server-rendered template in Rust; a plain
+  `html/` folder served from the same port by setting `UI_DIST=../html`.
+- **Choice:** `html/` — one `index.html`, one stylesheet, three JS files (`api.js`,
+  `content.js`, `app.js`), no framework and no build step, served by the same binary.
+- **Why:** same-origin serving means no CORS and one process; "run it locally" becomes one
+  command with no Node. The UI calls only `contract.md` endpoints — the study kit (videos,
+  movies, articles, two Spotify playlist embeds keyed to skill ids) is curated static data,
+  not an invented endpoint, and the prefill demo data runs existing endpoints (create user,
+  PUT skills, PUT goal), not a special route. Trade-off: two interfaces in the repo; `html/`
+  is the demo layer, `frontend/` stays the full interface.
+- **Agent's role:** the agent wrote the UI against `contract.md` and verified by driving the
+  API that every fetch reaches a contract endpoint. The agent also fetched the Spotify
+  playlist pages to confirm the embed ids are live; the human set the rule that the UI
+  invents no endpoint.
+- **Commits:** this commit
+- **Looking back:** same. A headless test driving the HTML UI through the five capabilities
+  would close the gap the Vue app has (see "Anything else").
 
 ## Anything else
 

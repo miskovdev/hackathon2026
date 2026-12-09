@@ -51,6 +51,20 @@ editing `.env`. `/api/health` reports which source each value came from.
 For the frontend dev server (hot reload), `npm run dev` in `frontend/` proxies `/api` to the Rust
 service.
 
+## Plain-HTML demo UI (no Node needed)
+
+`html/` is the demo UI: one `index.html`, one stylesheet, three JS files, no framework, no build
+step. It is written against `contract.md` like the Vue app and is served by the same Rust binary:
+
+```
+UI_DIST=../html
+```
+
+in `.env` (or as a shell variable), then `cargo run --release` and open `http://127.0.0.1:8080`.
+Same origin means no CORS, one port is the whole service, and `node` is not needed at all.
+The Vue app in `frontend/` stays the full interface; `html/` is the thin demo layer for the video.
+
+
 ## Running the agent feature against a model
 
 The agent layer talks to any OpenAI-compatible endpoint. For the demo I used LM Studio:

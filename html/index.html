@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go Beyond Your Stack — learning path demo</title>
+  <meta name="description" content="Skill profile, gap analysis, learning path, progress check and agent coaching. Plain HTML/CSS/JS, served by the Rust service.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#who">Skip to content</a>
+  <div class="app">
+
+    <aside class="side" aria-label="Sections">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div>
+          <div class="brand-name">Go Beyond Your Stack</div>
+          <div class="brand-sub">learning path service · Rust + SQLite</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <a href="#who" class="nav-link"><span class="num">1</span>Who do you want to become?</a>
+        <a href="#goal" class="nav-link"><span class="num">2</span>Goal</a>
+        <a href="#profile" class="nav-link"><span class="num">3</span>Skill profile</a>
+        <a href="#gap" class="nav-link"><span class="num">4</span>Gap analysis</a>
+        <a href="#path" class="nav-link"><span class="num">5</span>Learning path</a>
+        <a href="#coach" class="nav-link"><span class="num">6</span>Agent coach</a>
+        <a href="#kit" class="nav-link"><span class="num">7</span>Study kit</a>
+      </nav>
+
+      <div class="side-block">
+        <div class="side-title">Profiles</div>
+        <div id="userChips" class="user-chips"></div>
+        <div class="side-actions">
+          <button id="prefillBtn" class="btn small ghost">Prefill demo data</button>
+          <button id="newUserBtn" class="btn small ghost">New profile</button>
+        </div>
+      </div>
+
+      <div class="side-block">
+        <div class="side-title">Service</div>
+        <div id="healthChip" class="chip idle">checking…</div>
+        <button id="themeBtn" class="btn small ghost" title="Toggle theme">Theme: light</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div id="goalline" class="goalline">No profile selected — create one below.</div>
+        <div id="offlineBanner" class="banner offline hidden">
+          The Rust service is not answering on this origin. Start it: <code>cd backend &amp;&amp; cargo run --release</code>
+          (set <code>UI_DIST=../html</code> in <code>.env</code> to serve this UI).
+        </div>
+      </header>
+
+      <!-- 1. Who do you want to become? -->
+      <section class="section" id="who">
+        <h2>Who do you want to become?</h2>
+        <p class="lead">Describe it in your own words. The agent turns free text into skills
+          from the graph; when the model is unavailable the service answers with the
+          deterministic graph match, marked as degraded — never an error.</p>
+        <textarea id="goalText" rows="3" placeholder="I want to move from frontend to senior backend, own services end to end…"></textarea>
+        <div class="row">
+          <input id="newName" placeholder="Name for a new profile" maxlength="60" />
+          <button id="askGoalBtn" class="btn primary">Ask the agent</button>
+          <button id="createUserBtn" class="btn">Create profile with this goal</button>
+        </div>
+        <div id="agentGoal" class="agent-goal"></div>
+      </section>
+
+      <!-- 2. Goal -->
+      <section class="section" id="goal">
+        <h2>Goal</h2>
+        <p class="lead">Pick a role preset, a project, or a new stack. Presets come from the
+          service; moving <em>vertical</em> keeps you in your current lanes,
+          <em>horizontal</em> points at a new lane.</p>
+        <div class="row filters" id="goalFilter">
+          <button class="btn small chip-btn active" data-filter="all">All roles</button>
+          <button class="btn small chip-btn" data-filter="vertical">Vertical — deeper in my lanes</button>
+          <button class="btn small chip-btn" data-filter="horizontal">Horizontal — a new lane</button>
+        </div>
+        <div id="roleGrid" class="role-grid"></div>
+        <form id="goalForm" class="inline-form">
+          <select id="goalKind">
+            <option value="role">role</option>
+            <option value="project">project</option>
+            <option value="stack">stack</option>
+          </select>
+          <input id="goalLabel" placeholder="Goal label, e.g. Data Engineer" maxlength="80" />
+          <textarea id="goalFree" rows="1" placeholder="Free text (project/stack goals)" style="min-width:14rem"></textarea>
+          <button class="btn primary" type="submit">Apply to profile</button>
+        </form>
+      </section>
+
+      <!-- 3. Skill profile -->
+      <section class="section" id="profile">
+        <h2>Skill profile</h2>
+        <p class="lead">Skills, levels 1–5, years of experience. Every change re-runs the gap
+          and recomputes the path, so you see what moved.</p>
+        <form id="addSkillForm" class="inline-form">
+          <input id="skillSearch" list="skillOptions" placeholder="Search a skill…" autocomplete="off" />
+          <select id="skillLevel">
+            <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option>
+          </select>
+          <input id="skillYears" type="number" min="0" max="40" step="0.5" value="1" />
+          <button class="btn primary" type="submit">Add skill</button>
+        </form>
+        <div id="skillTable" class="skill-table"></div>
+        <datalist id="skillOptions"></datalist>
+      </section>
+
+      <!-- 4. Gap analysis -->
+      <section class="section" id="gap">
+        <h2>Gap analysis</h2>
+        <p class="lead">Requirements expand up the graph: a role that needs PostgreSQL also
+          needs SQL one level lower. Each item says why it is there.</p>
+        <div id="gapBuckets" class="buckets"></div>
+        <div class="extras">
+          <div class="side-title">Extra skills — on top of the goal</div>
+          <form id="extraForm" class="inline-form">
+            <input id="extraSearch" list="skillOptions" placeholder="Add an extra skill…" autocomplete="off" />
+            <select id="extraLevel">
+              <option>1</option><option selected>3</option><option>4</option><option>5</option>
+            </select>
+            <button class="btn" type="submit">Add extra</button>
+          </form>
+          <div id="extrasChips" class="chips-row"></div>
+        </div>
+      </section>
+
+      <!-- 5. Learning path -->
+      <section class="section" id="path">
+        <h2>Learning path</h2>
+        <p class="lead">Prerequisites first, ordered by depth, then by the level the goal
+          demands. Completing a step raises the skill to the target level and recomputes
+          everything: the diff is the progress check.</p>
+        <div class="progress" id="pathProgress"></div>
+        <div id="pathDiff" class="diff"></div>
+        <div class="row spread">
+          <button id="recomputeBtn" class="btn ghost">Recompute path</button>
+          <span id="pathMeta" class="muted"></span>
+        </div>
+        <ol id="pathSteps" class="steps"></ol>
+      </section>
+
+      <!-- 6. Agent coach -->
+      <section class="section" id="coach">
+        <h2>Agent coach</h2>
+        <p class="lead">Per-step coaching: why the step matters, what to focus on, resources,
+          one exercise. Answers carry <code>source</code> and <code>degraded</code> — stop the
+          model server and the answer degrades to the graph, never fails.</p>
+        <div class="row">
+          <select id="coachStep"></select>
+          <button id="askCoachBtn" class="btn primary">Ask the coach</button>
+        </div>
+        <div id="coachBody" class="coach-body"></div>
+      </section>
+
+      <!-- 7. Study kit -->
+      <section class="section" id="kit">
+        <h2>Study kit for the selected path</h2>
+        <p class="lead" id="kitHeader">Curated for the current goal and path.</p>
+        <div class="kit-grid">
+          <div class="card kit-playlist">
+            <h3>Playlist</h3>
+            <div id="playlistChips" class="chips-row"></div>
+            <div id="spotifyBox" class="spotify-box"></div>
+          </div>
+          <div class="card">
+            <h3>Videos — tutorials and specific deep dives</h3>
+            <ul id="kitVideos" class="link-list"></ul>
+          </div>
+          <div class="card">
+            <h3>Movies on the topic</h3>
+            <ul id="kitMovies" class="link-list"></ul>
+          </div>
+          <div class="card">
+            <h3>Articles</h3>
+            <ul id="kitArticles" class="link-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        Written against <code>contract.md</code>. All state lives in the Rust service;
+        this UI is plain HTML, CSS and JS.
+      </footer>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
