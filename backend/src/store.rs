@@ -17,8 +17,9 @@ CREATE TABLE IF NOT EXISTS paths (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id 
 CREATE TABLE IF NOT EXISTS path_steps (id INTEGER PRIMARY KEY AUTOINCREMENT, path_id INTEGER NOT NULL, position INTEGER NOT NULL, skill_id INTEGER NOT NULL, target_level INTEGER NOT NULL, status TEXT NOT NULL, reason TEXT NOT NULL, blocked_by TEXT NOT NULL DEFAULT '[]');
 ";
 
-/// One SQLite file, seeded from skills.json. The mutex keeps SQLite's
-/// single-connection rule intact; tokio's mutex lets the lock cross an await.
+/// One SQLite file, seeded from skills.json. The mutex keeps SQLite's single-connection
+/// rule intact; tokio's mutex lets the lock cross an await. Each query locks inside a
+/// block, so the borrow of the connection ends before the lock is released.
 pub struct Store {
     conn: Mutex<Connection>,
 }
@@ -78,49 +79,44 @@ impl Store {
             }
         }
         tx.commit().map_err(storage_err)?;
-        drop(guard);
         Ok(())
     }
 
     pub async fn graph(&self) -> Result<SkillGraph, DomainError> {
-        let mut guard = self.conn.lock().await;
-        let mut stmt = guard
-            .prepare("SELECT id, name, parent_id FROM skills ORDER BY id")
-            .map_err(storage_err)?;
-        let rows = stmt
-            .query_map([], |row| {
-                Ok(SkillGraphRow {
-                    id: row.get(0)?,
-                    name: row.get(1)?,
-                    parent_id: row.get(2)?,
+        let rows = {
+            let mut guard = self.conn.lock().await;
+            let mut stmt = guard
+                .prepare("SELECT id, name, parent_id FROM skills ORDER BY id")
+                .map_err(storage_err)?;
+            let rows = stmt
+                .query_map([], |row| {
+                    Ok(Skill {
+                        id: row.get(0)?,
+                        name: row.get(1)?,
+                        parent_id: row.get(2)?,
+                    })
                 })
-            })
-            .map_err(storage_err)?
-            .filter_map(|r| r.ok())
-            .collect::<Vec<_>>();
-        drop(guard);
-        Ok(SkillGraph::new(
-            rows.into_iter()
-                .map(|r| Skill {
-                    id: r.id,
-                    name: r.name,
-                    parent_id: r.parent_id,
-                })
-                .collect(),
-        ))
+                .map_err(storage_err)?
+                .filter_map(|r| r.ok())
+                .collect::<Vec<Skill>>();
+            rows
+        };
+        Ok(SkillGraph::new(rows))
     }
 
     pub async fn roles(&self) -> Result<Vec<Role>, DomainError> {
-        let mut guard = self.conn.lock().await;
-        let mut stmt = guard
-            .prepare("SELECT id, name, description FROM roles ORDER BY id")
-            .map_err(storage_err)?;
-        let roles: Vec<(i64, String, String)> = stmt
-            .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
-            .map_err(storage_err)?
-            .filter_map(|r| r.ok())
-            .collect();
-        drop(guard);
+        let roles = {
+            let mut guard = self.conn.lock().await;
+            let mut stmt = guard
+                .prepare("SELECT id, name, description FROM roles ORDER BY id")
+                .map_err(storage_err)?;
+            let rows = stmt
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+                .map_err(storage_err)?
+                .filter_map(|r| r.ok())
+                .collect::<Vec<(i64, String, String)>>();
+            rows
+        };
         let mut out = Vec::new();
         for (id, name, description) in roles {
             out.push(Role {
@@ -152,8 +148,7 @@ impl Store {
             })
             .map_err(storage_err)?
             .filter_map(|r| r.ok())
-            .collect();
-        drop(guard);
+            .collect::<Vec<RoleSkill>>();
         Ok(rows)
     }
 
@@ -171,8 +166,7 @@ impl Store {
             })
             .map_err(storage_err)?
             .filter_map(|r| r.ok())
-            .collect();
-        drop(guard);
+            .collect::<Vec<(SkillId, u8)>>();
         Ok(rows)
     }
 
@@ -184,34 +178,35 @@ impl Store {
                 params![name, kind, label, free_text],
             )
             .map_err(storage_err)?;
-        let id = guard.last_insert_rowid();
-        drop(guard);
-        Ok(id)
+        Ok(guard.last_insert_rowid())
     }
 
     pub async fn user_exists(&self, id: UserId) -> Result<bool, DomainError> {
         let mut guard = self.conn.lock().await;
-        let count: i64 = guard
+        let count = guard
             .query_row(
                 "SELECT count(*) FROM users WHERE id = ?1",
                 params![id],
-                |row| row.get(0),
+                |row| row.get::<_, i64>(0),
             )
             .map_err(storage_err)?;
-        drop(guard);
         Ok(count > 0)
     }
 
     pub async fn goal_of(&self, id: UserId) -> Result<(String, String, String), DomainError> {
         let mut guard = self.conn.lock().await;
-        let row = guard
-            .query_row(
-                "SELECT goal_kind, goal_label, goal_free_text FROM users WHERE id = ?1",
-                params![id],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-            )
-            .map_err(|_| DomainError::UserNotFound(id))?;
-        drop(guard);
+        let row = guard.query_row(
+            "SELECT goal_kind, goal_label, goal_free_text FROM users WHERE id = ?1",
+            params![id],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                ))
+            },
+        );
+        let row = row.map_err(|_| DomainError::UserNotFound(id))?;
         if row.1.is_empty() {
             return Err(DomainError::EmptyGoal);
         }
@@ -226,29 +221,19 @@ impl Store {
                 params![id, kind, label, free_text],
             )
             .map_err(|_| DomainError::UserNotFound(id))?;
-        drop(guard);
         Ok(())
     }
 
-    pub async fn users(&self) -> Result<Vec<(UserId, String, String, String, String)>, DomainError> {
+    pub async fn users(&self) -> Result<Vec<(UserId, String)>, DomainError> {
         let mut guard = self.conn.lock().await;
         let mut stmt = guard
-            .prepare("SELECT id, name, goal_kind, goal_label, goal_free_text FROM users ORDER BY id")
+            .prepare("SELECT id, name FROM users ORDER BY id")
             .map_err(storage_err)?;
         let rows = stmt
-            .query_map([], |row| {
-                Ok((
-                    row.get(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                    row.get(3)?,
-                    row.get(4)?,
-                ))
-            })
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
             .map_err(storage_err)?
             .filter_map(|r| r.ok())
-            .collect();
-        drop(guard);
+            .collect::<Vec<(UserId, String)>>();
         Ok(rows)
     }
 
@@ -261,7 +246,6 @@ impl Store {
                 params![user, skill, level, years],
             )
             .map_err(storage_err)?;
-        drop(guard);
         Ok(())
     }
 
@@ -273,7 +257,6 @@ impl Store {
                 params![user, skill],
             )
             .map_err(storage_err)?;
-        drop(guard);
         Ok(())
     }
 
@@ -296,8 +279,7 @@ impl Store {
             })
             .map_err(storage_err)?
             .filter_map(|r| r.ok())
-            .collect();
-        drop(guard);
+            .collect::<Vec<(SkillId, String, u8, f64)>>();
         Ok(rows)
     }
 
@@ -315,7 +297,6 @@ impl Store {
                 params![user, skill, level, source],
             )
             .map_err(storage_err)?;
-        drop(guard);
         Ok(())
     }
 
@@ -327,7 +308,6 @@ impl Store {
                 params![user, skill],
             )
             .map_err(storage_err)?;
-        drop(guard);
         Ok(())
     }
 
@@ -336,7 +316,6 @@ impl Store {
         guard
             .execute("DELETE FROM goal_skills WHERE user_id = ?1", params![user])
             .map_err(storage_err)?;
-        drop(guard);
         Ok(())
     }
 
@@ -351,8 +330,7 @@ impl Store {
             })
             .map_err(storage_err)?
             .filter_map(|r| r.ok())
-            .collect();
-        drop(guard);
+            .collect::<Vec<(SkillId, u8)>>();
         Ok(rows)
     }
 
@@ -379,7 +357,6 @@ impl Store {
             .map_err(storage_err)?;
         }
         tx.commit().map_err(storage_err)?;
-        drop(guard);
         Ok(path_id)
     }
 
@@ -390,7 +367,6 @@ impl Store {
             params![user],
             |row| row.get::<_, i64>(0),
         );
-        drop(guard);
         match found {
             Ok(id) => Ok(Some(id)),
             Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
@@ -420,8 +396,7 @@ impl Store {
             })
             .map_err(storage_err)?
             .filter_map(|r| r.ok())
-            .collect();
-        drop(guard);
+            .collect::<Vec<(i64, usize, SkillId, u8, String, String, String)>>();
         Ok(rows)
     }
 
@@ -436,12 +411,6 @@ impl Store {
             .find(|(id, _, _, _, _, _, _)| *id == step_id)
             .map(|(_, _, skill, target, _, _, _)| (skill, target)))
     }
-}
-
-struct SkillGraphRow {
-    id: i64,
-    name: String,
-    parent_id: Option<i64>,
 }
 
 fn storage_err(e: rusqlite::Error) -> DomainError {
@@ -463,7 +432,7 @@ mod tests {
             let store = store().await;
             let graph = store.graph().await.unwrap();
             assert!(graph.get(92).is_some(), "SQL must be seeded");
-            assert!(graph.get(14).unwrap().parent_id == Some(92));
+            assert_eq!(graph.get(14).unwrap().parent_id, Some(92));
             let roles = store.roles().await.unwrap();
             assert!(!roles.is_empty());
             assert!(roles[0].required_skills.iter().any(|s| s.required_level > 0));

@@ -1,4 +1,4 @@
-use crate::domain::{GoalMatch, GoalMatchPayload, Resource, SkillId, Source};
+use crate::domain::{GoalMatch, GoalMatchPayload, SkillId, Source};
 use crate::fallback;
 use crate::graph::SkillGraph;
 use std::collections::HashMap;
@@ -162,7 +162,7 @@ impl Agent {
                     .collect()
             })
             .unwrap_or_default();
-        let resources = value
+        let resources: Vec<crate::domain::Resource> = value
             .get("resources")
             .and_then(|v| v.as_array())
             .map(|arr| {

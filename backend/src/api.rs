@@ -65,7 +65,7 @@ impl From<DomainError> for ApiError {
             DomainError::Storage(_) => "storage",
         };
         ApiError {
-            status: StatusCode::from_u32(e.status()).unwrap_or(StatusCode::500),
+            status: StatusCode::from_u16(e.status()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR),
             code,
             message: e.to_string(),
         }
@@ -154,7 +154,7 @@ async fn create_user(
 async fn list_users(State(app): State<Shared>) -> ApiResult<Json<Vec<UserProfile>>> {
     let users = app.store.users().await?;
     let mut out = Vec::new();
-    for (id, _, _, _, _) in users {
+    for (id, _) in users {
         out.push(profile(&app, id).await?);
     }
     Ok(Json(out))
@@ -349,7 +349,7 @@ async fn materialize(app: &Shared, user: UserId) -> Result<(), ApiError> {
             if matched.skills.is_empty() {
                 return Err(DomainError::RoleNotFound(label.clone()).into());
             }
-            for m in matched.skills {
+            for m in &matched.skills {
                 app.store
                     .add_goal_skill(user, m.skill_id, level_from_confidence(m.confidence), "goal")
                     .await?;
@@ -361,13 +361,13 @@ async fn materialize(app: &Shared, user: UserId) -> Result<(), ApiError> {
     } else {
         let text = if free_text.is_empty() { &label } else { &free_text };
         let matched = app.agent.match_goal(&app.graph, text).await;
-        for m in matched.skills {
+        if matched.skills.is_empty() {
+            return Err(DomainError::EmptyGoal.into());
+        }
+        for m in &matched.skills {
             app.store
                 .add_goal_skill(user, m.skill_id, level_from_confidence(m.confidence), "goal")
                 .await?;
-        }
-        if matched.skills.is_empty() {
-            return Err(DomainError::EmptyGoal.into());
         }
     }
     Ok(())
@@ -439,8 +439,8 @@ async fn profile(app: &Shared, user: UserId) -> Result<UserProfile, ApiError> {
             .users()
             .await?
             .into_iter()
-            .find(|(id, _, _, _, _)| *id == user)
-            .map(|(_, name, _, _, _)| name)
+            .find(|(id, _)| *id == user)
+            .map(|(_, name)| name)
             .unwrap_or_default(),
         goal: Goal {
             kind: goal_kind(&kind),

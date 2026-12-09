@@ -31,16 +31,15 @@ async fn call(
     uri: &str,
     body: Option<Value>,
 ) -> (u16, Value) {
-    let mut builder = Request::builder().method(method).uri(uri);
-    builder = match body {
-        Some(v) => {
-            builder = builder.header("content-type", "application/json");
-            builder.body(Body::from(v.to_string()))
-        }
-        None => builder.body(Body::empty()),
+    let request = match body {
+        Some(v) => Request::builder()
+            .method(method)
+            .uri(uri)
+            .header("content-type", "application/json")
+            .body(Body::from(v.to_string())),
+        None => Request::builder().method(method).uri(uri).body(Body::empty()),
     };
-    let request = builder.expect("request");
-    let response = app.oneshot(request).await.expect("response");
+    let response = app.oneshot(request.expect("request")).await.expect("response");
     let status = response.status().as_u16();
     (status, json_body(response).await)
 }
@@ -126,7 +125,7 @@ async fn the_five_capabilities_work_end_to_end() {
     let pandas = steps.iter().find(|s| s["skill_id"] == 173).expect("pandas step");
     assert_eq!(pandas["status"], "pending");
     assert_eq!(pandas["blocked_by"].as_array().unwrap(), &[serde_json::json!(75)]);
-    assert!(python["position"].as_usize().unwrap() < pandas["position"].as_usize().unwrap());
+    assert!(python["position"].as_u64().unwrap() < pandas["position"].as_u64().unwrap());
 
     // 4. progress check: finishing Python unblocks Pandas
     let (status, progress) = call(
