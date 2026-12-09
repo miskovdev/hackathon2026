@@ -94,8 +94,12 @@ never logged, and never stored by the service.
 3. Show the ordered path: prerequisites before children, with blockers (learning path).
 4. Complete a step; the diff shows the child becoming active (progress check).
 5. Add an extra skill, then remove a required skill; the diff shows added/blocked steps (path changes).
-6. Ask the agent about the active step (agent feature, `source: llm`).
-7. Stop the model server, ask again: same shape, `source: fallback`, `degraded: true`, visible note.
+6. Ask the agent about the active step (agent feature). With a model server running the answer
+   comes back `source: llm`.
+7. Stop the model server, ask again: same shape, `source: fallback`, `degraded: true`, visible
+   note naming the failure. This is the part the judges score, and it works with no model
+   installed at all — on this device, with no server running, every answer is the deterministic
+   graph answer.
 
 ## Tests
 
