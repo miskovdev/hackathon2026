@@ -347,7 +347,7 @@ async fn materialize(app: &Shared, user: UserId) -> Result<(), ApiError> {
             // A label that is not a preset, e.g. a user-typed role: match it to skills.
             let matched = app.agent.match_goal(&app.graph, &label).await;
             if matched.skills.is_empty() {
-                return Err(DomainError::RoleNotFound(&label).into());
+                return Err(DomainError::RoleNotFound(label.clone()).into());
             }
             for m in matched.skills {
                 app.store
