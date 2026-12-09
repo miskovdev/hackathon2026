@@ -1,0 +1,37 @@
+{
+  "playlists": [
+    {"id": "37i9dQZF1DWZeKCadgRdKQ", "name": "Deep Focus", "blurb": "Long ambient stretches for heads-down work."},
+    {"id": "37i9dQZF1DWXLeA8Omikj7", "name": "Brain Food", "blurb": "Gentle and mostly instrumental — good for reading and taking notes."},
+    {"id": "37i9dQZF1DX9sIqqvKsjG8", "name": "Instrumental Study", "blurb": "Steady and unobtrusive for studying."},
+    {"id": "37i9dQZF1DX4sWSpwq3LiO", "name": "Peaceful Piano", "blurb": "Calm piano for reviewing and reflecting."},
+    {"id": "37i9dQZF1E4w2UVBvlSy8a", "name": "Coding Mode Radio", "blurb": "Focus-friendly electronic and ambient for programming."},
+    {"id": "3gWAZPuNWpELIhKNbnpfwk", "name": "Synthwave", "blurb": "Retro-futuristic synths — fitting for building with machines."},
+    {"id": "37i9dQZF1DWVFJtzvDHN4L", "name": "Cinematic Chillout", "blurb": "Atmospheric film-score style music."},
+    {"id": "37i9dQZF1DX3Ogo9pFvBkY", "name": "Ambient Relaxation", "blurb": "Spacious ambient for winding down and thinking."},
+    {"id": "37i9dQZF1DX0khTY3HFA4M", "name": "Chill Instrumental Beats", "blurb": "Relaxed beats without lyrics."},
+    {"id": "37i9dQZF1DWV7EzJMK2FUI", "name": "Jazz in the Background", "blurb": "Easy jazz that stays out of the way."},
+    {"id": "37i9dQZF1DWWKeNBqaIy5U", "name": "Dinner Jazz", "blurb": "Smooth jazz for the kitchen and the dinner table."},
+    {"id": "37i9dQZF1DX2FsCLsHeMrM", "name": "Kitchen Swagger", "blurb": "Upbeat grooves for prepping and cooking."},
+    {"id": "37i9dQZF1DWWEJlAGA9gs0", "name": "Classical Essentials", "blurb": "Classic pieces for concentration and teaching prep."},
+    {"id": "37i9dQZF1DX6T5dWVv97mp", "name": "Productive Morning", "blurb": "Light, upbeat music to get started."},
+    {"id": "37i9dQZF1DZ06evO0vZLy0", "name": "This Is Hans Zimmer", "blurb": "Big cinematic scores for deep writing sessions."},
+    {"id": "6VIdRnElYnqJugpupkiREw", "name": "Indie Folk for a slow Sunday morning", "blurb": "Warm acoustic indie for slow creative work."}
+  ],
+  "themes": {
+    "backend":      [["37i9dQZF1E4w2UVBvlSy8a", "build"], ["37i9dQZF1DWZeKCadgRdKQ", "build"], ["37i9dQZF1DWXLeA8Omikj7", "learn"], ["37i9dQZF1DX9sIqqvKsjG8", "learn"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "frontend":     [["37i9dQZF1DX0khTY3HFA4M", "build"], ["37i9dQZF1DWZeKCadgRdKQ", "build"], ["37i9dQZF1DWXLeA8Omikj7", "learn"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "ai":           [["3gWAZPuNWpELIhKNbnpfwk", "build"], ["37i9dQZF1DWZeKCadgRdKQ", "build"], ["37i9dQZF1DWVFJtzvDHN4L", "learn"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DX3Ogo9pFvBkY", "review"]],
+    "devops":       [["37i9dQZF1E4w2UVBvlSy8a", "build"], ["37i9dQZF1DWZeKCadgRdKQ", "build"], ["37i9dQZF1DX9sIqqvKsjG8", "learn"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DX3Ogo9pFvBkY", "review"]],
+    "data":         [["37i9dQZF1DWXLeA8Omikj7", "learn"], ["37i9dQZF1DX9sIqqvKsjG8", "learn"], ["37i9dQZF1DWZeKCadgRdKQ", "build"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "mobile":       [["37i9dQZF1DX0khTY3HFA4M", "build"], ["37i9dQZF1DWXLeA8Omikj7", "learn"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "qa":           [["37i9dQZF1DWZeKCadgRdKQ", "build"], ["37i9dQZF1DWXLeA8Omikj7", "learn"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "lead":         [["37i9dQZF1DWV7EzJMK2FUI", "build"], ["37i9dQZF1DWWEJlAGA9gs0", "learn"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "cook":         [["37i9dQZF1DWWKeNBqaIy5U", "learn"], ["37i9dQZF1DWV7EzJMK2FUI", "build"], ["37i9dQZF1DX2FsCLsHeMrM", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "photographer": [["37i9dQZF1DX3Ogo9pFvBkY", "learn"], ["37i9dQZF1DWVFJtzvDHN4L", "build"], ["6VIdRnElYnqJugpupkiREw", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "teacher":      [["37i9dQZF1DWWEJlAGA9gs0", "learn"], ["37i9dQZF1DWV7EzJMK2FUI", "build"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "writer":       [["37i9dQZF1DWWEJlAGA9gs0", "learn"], ["37i9dQZF1DZ06evO0vZLy0", "build"], ["6VIdRnElYnqJugpupkiREw", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "focus":        [["37i9dQZF1DWXLeA8Omikj7", "learn"], ["37i9dQZF1DWZeKCadgRdKQ", "build"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "calm":         [["37i9dQZF1DX3Ogo9pFvBkY", "learn"], ["37i9dQZF1DWWEJlAGA9gs0", "build"], ["37i9dQZF1DWV7EzJMK2FUI", "practice"], ["37i9dQZF1DX4sWSpwq3LiO", "review"]],
+    "upbeat":       [["37i9dQZF1DX0khTY3HFA4M", "learn"], ["37i9dQZF1DX2FsCLsHeMrM", "build"], ["37i9dQZF1DX6T5dWVv97mp", "practice"], ["37i9dQZF1DWV7EzJMK2FUI", "review"]]
+  }
+}

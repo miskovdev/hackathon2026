@@ -1,0 +1,129 @@
+[
+  {
+    "id": "cook", "title": "Professional Cook", "theme": "cook",
+    "keywords": ["cook", "chef", "kitchen", "culinary", "baker", "baking", "pastry"],
+    "capstone": "Cook a three-course dinner for six guests, on time — then write down what you would change.",
+    "skills": [
+      {"name": "Knife skills", "level": 4, "why": "Speed and safety come before everything else in a kitchen."},
+      {"name": "Cooking methods (sauté, roast, braise)", "level": 4, "why": "The handful of techniques behind most dishes."},
+      {"name": "Food safety & hygiene", "level": 4, "why": "Non-negotiable — and usually required for hiring."},
+      {"name": "Mise en place & workflow", "level": 3, "why": "How cooks stay calm during service."},
+      {"name": "Seasoning & flavour balance", "level": 4, "why": "What separates edible from memorable."},
+      {"name": "Stocks, sauces & soups", "level": 3, "why": "The foundation of classical cooking."},
+      {"name": "Baking basics", "level": 2, "why": "Enough to cover bread and simple pastry."},
+      {"name": "Menu planning & costing", "level": 3, "why": "Needed to move from cook to sous-chef."},
+      {"name": "Working a busy service", "level": 3, "why": "Teamwork under pressure — practise in a real kitchen."}
+    ],
+    "content": {
+      "movies": [
+        {"title": "Ratatouille", "year": 2007, "kind": "Film", "why": "A feel-good look at technique, taste and earning your place in a kitchen."},
+        {"title": "Chef", "year": 2014, "kind": "Film", "why": "Rebuilding a career by going back to simple, honest cooking."},
+        {"title": "The Bear", "year": 2022, "kind": "Series", "why": "The unglamorous reality of kitchen workflow, pressure and teamwork."},
+        {"title": "Chef's Table", "year": 2015, "kind": "Series", "why": "Profiles of chefs on craft and creativity."},
+        {"title": "Burnt", "year": 2015, "kind": "Film", "why": "A cautionary tale about perfectionism and leading a brigade."}
+      ],
+      "videos": [
+        {"youtube_id": "nffGuGwCE3E", "title": "Jacques Pépin Techniques: Proper Knife Skills for Cutting, Chopping and Slicing", "channel": "Jacques Pépin", "kind": "Tutorial"},
+        {"youtube_id": "EmMn0bWboMA", "title": "How to Make the 5 French Mother Sauces", "channel": "", "kind": "Explainer"},
+        {"youtube_id": "jf-WjW9RzQ0", "title": "What is Mise en Place? Perfect Mise en place - Organize Your Kitchen", "channel": "", "kind": "Tutorial"}
+      ],
+      "articles": [
+        {"title": "ServSafe — food safety training & certification", "source": "servsafe.com", "url": "https://www.servsafe.com/", "why": "The standard food-handler credential in many kitchens."},
+        {"title": "The Culinary Institute of America", "source": "ciachef.edu", "url": "https://www.ciachef.edu/", "why": "See what a professional curriculum covers, then borrow it."},
+        {"title": "Serious Eats", "source": "seriouseats.com", "url": "https://www.seriouseats.com/", "why": "Technique-first recipes that explain the “why”."},
+        {"title": "FoodSafety.gov", "source": "foodsafety.gov", "url": "https://www.foodsafety.gov/", "why": "Safe temperatures and storage basics."}
+      ]
+    }
+  },
+  {
+    "id": "photographer", "title": "Photographer", "theme": "photographer",
+    "keywords": ["photographer", "photography", "photograph", "camera"],
+    "capstone": "Shoot, edit and present a 15-image series on one theme.",
+    "skills": [
+      {"name": "Exposure (aperture, shutter, ISO)", "level": 4, "why": "The core of every shot."},
+      {"name": "Composition & framing", "level": 4, "why": "What makes a photo read."},
+      {"name": "Lighting (natural & flash)", "level": 3, "why": "Light is the real subject."},
+      {"name": "Camera & lens handling", "level": 3, "why": "Fast, instinctive control."},
+      {"name": "Photo editing workflow", "level": 3, "why": "Consistent, efficient post-processing."},
+      {"name": "Directing people", "level": 3, "why": "Relaxing subjects and getting natural results."},
+      {"name": "Building a portfolio", "level": 3, "why": "Your CV in this field."},
+      {"name": "Clients & pricing", "level": 2, "why": "Needed to turn it into paid work."}
+    ],
+    "content": {
+      "movies": [
+        {"title": "Finding Vivian Maier", "year": 2013, "kind": "Documentary", "why": "A street photographer discovered after her death."},
+        {"title": "Rear Window", "year": 1954, "kind": "Film", "why": "A masterclass in framing and visual storytelling."},
+        {"title": "Blow-Up", "year": 1966, "kind": "Film", "why": "On looking closely and what a photograph reveals."}
+      ],
+      "videos": [
+        {"youtube_id": "CxfQn9a4a2s", "title": "Exposure Triangle Explained: ISO, Aperture & Shutter Speed for Beginners", "channel": "", "kind": "Explainer"},
+        {"youtube_id": "vABBqIJs9T4", "title": "Photography COMPOSITION Rules", "channel": "", "kind": "Tutorial"},
+        {"youtube_id": "hrRaLz4DVPc", "title": "Beginner Window Light Portraits (Natural Light Made Simple)", "channel": "", "kind": "Tutorial"}
+      ],
+      "articles": [
+        {"title": "Photography Life", "source": "photographylife.com", "url": "https://photographylife.com/", "why": "Clear beginner and gear guides."},
+        {"title": "Cambridge in Colour tutorials", "source": "cambridgeincolour.com", "url": "https://www.cambridgeincolour.com/tutorials.htm", "why": "Technical fundamentals explained well."},
+        {"title": "Magnum Photos", "source": "magnumphotos.com", "url": "https://www.magnumphotos.com/", "why": "Study great work to train your eye."}
+      ]
+    }
+  },
+  {
+    "id": "teacher", "title": "Teacher", "theme": "teacher",
+    "keywords": ["teacher", "teach", "tutor", "educator", "lecturer"],
+    "capstone": "Plan and teach a 45-minute lesson, collect feedback and revise it.",
+    "skills": [
+      {"name": "Lesson planning", "level": 4, "why": "Clear aims, sequencing and timing."},
+      {"name": "Classroom management", "level": 4, "why": "The biggest worry for new teachers."},
+      {"name": "Explaining clearly", "level": 4, "why": "Examples, analogies and checking understanding."},
+      {"name": "Assessment & feedback", "level": 3, "why": "Knowing what students actually learned."},
+      {"name": "Differentiating for learners", "level": 3, "why": "Reaching the whole room."},
+      {"name": "Working with parents & colleagues", "level": 2, "why": "Part of the job beyond the lesson."}
+    ],
+    "content": {
+      "movies": [
+        {"title": "Dead Poets Society", "year": 1989, "kind": "Film", "why": "Inspiration and its risks."},
+        {"title": "Stand and Deliver", "year": 1988, "kind": "Film", "why": "High expectations as a teaching method."},
+        {"title": "Abbott Elementary", "year": 2021, "kind": "Series", "why": "Comedy built on very real school life."}
+      ],
+      "videos": [
+        {"youtube_id": "mTBky3sQDH0", "title": "Edutopia Sessions: Classroom Management for New Teachers", "channel": "Edutopia", "kind": "Tutorial"},
+        {"youtube_id": "k_DlghLfBxQ", "title": "8 Things Every Lesson Plan Needs (New Teacher Must-Haves)", "channel": "", "kind": "Tutorial"},
+        {"youtube_id": "F6Rv8_auSp0", "title": "6 Helpful Tips for New Teachers", "channel": "", "kind": "Explainer"}
+      ],
+      "articles": [
+        {"title": "Edutopia", "source": "edutopia.org", "url": "https://www.edutopia.org/", "why": "Practical, research-based classroom ideas."},
+        {"title": "Khan Academy", "source": "khanacademy.org", "url": "https://www.khanacademy.org/", "why": "Study how clear explanations are structured."}
+      ]
+    }
+  },
+  {
+    "id": "writer", "title": "Writer", "theme": "writer",
+    "keywords": ["writer", "author", "novelist", "journalist", "novel", "copywriter"],
+    "capstone": "Write and polish a 2,000-word piece and submit it somewhere.",
+    "skills": [
+      {"name": "Clear sentences & editing", "level": 4, "why": "Rewriting is most of writing."},
+      {"name": "Story structure", "level": 4, "why": "How readers stay with you."},
+      {"name": "Daily writing habit", "level": 3, "why": "Consistency beats inspiration."},
+      {"name": "Research & interviewing", "level": 3, "why": "Makes writing credible."},
+      {"name": "Voice & style", "level": 3, "why": "What makes your work yours."},
+      {"name": "Pitching & publishing", "level": 2, "why": "Getting read."}
+    ],
+    "content": {
+      "movies": [
+        {"title": "Finding Forrester", "year": 2000, "kind": "Film", "why": "A mentor relationship built on writing."},
+        {"title": "Wonder Boys", "year": 2000, "kind": "Film", "why": "The anxiety of the unfinished book."},
+        {"title": "Adaptation", "year": 2002, "kind": "Film", "why": "Writer's block turned into the story."}
+      ],
+      "videos": [
+        {"youtube_id": "MEUh_y1IFZY", "title": "The Philosophy of Professional Writing: Brandon Sanderson's Writing Lecture #1 (2025)", "channel": "Brandon Sanderson", "kind": "Course"},
+        {"youtube_id": "QNr2TpKzyZs", "title": "The QUICKEST Way to Outline a Novel (takes 25 minutes)", "channel": "", "kind": "Tutorial"},
+        {"youtube_id": "G1Saffgm1Mo", "title": "Self Editing Tips Every Writer Should Know", "channel": "", "kind": "Tutorial"}
+      ],
+      "articles": [
+        {"title": "Reedsy blog", "source": "reedsy.com", "url": "https://reedsy.com/blog/", "why": "Craft and publishing guides."},
+        {"title": "Purdue OWL", "source": "owl.purdue.edu", "url": "https://owl.purdue.edu/", "why": "Reference for grammar and style."},
+        {"title": "Poynter", "source": "poynter.org", "url": "https://www.poynter.org/", "why": "Journalism craft and ethics."}
+      ]
+    }
+  }
+]

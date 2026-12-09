@@ -1,1 +1,103 @@
-# Go beyond your stack — learning path service
+# Waypoint — skill-gap & learning-path planner
+
+Vue 3 + Rust (axum) + SQLite. Everything you see in the UI — skills, 22 goal templates, users, plans, progress,
+movies, videos, articles, playlists, the change log — is served by the API and stored in the database.
+
+```
+frontend/   Vue 3 (<script setup>), Vite, Pinia, vue-router
+backend/    Rust: axum 0.7, sqlx (SQLite), reqwest, tokio
+.env        configuration (AI server + key live here; git-ignored)
+```
+
+## Run it
+
+Prerequisites: Rust (stable), Node 18+.
+
+```bash
+# 1. build the UI
+cd frontend && npm install && npm run build && cd ..
+
+# 2. start the API (also serves the built UI)
+cd backend && cargo run --release
+# → http://localhost:8080
+```
+
+Dev mode with hot reload: `cd backend && cargo run` and, in another terminal, `cd frontend && npm run dev`
+(→ http://localhost:5173; Vite proxies `/api` to :8080). For dev, comment out `STATIC_DIR` in `.env`.
+
+On first start the backend creates `waypoint.db`, applies the migration and seeds the catalog and the demo team
+(Maya, Jonas, Priya, …). **Reset demo** in the UI (or `POST /api/admin/reset`) restores the seed data.
+
+## Configure the AI server
+
+Edit `.env` in the project root:
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `AI_PROVIDER` | `openai` (any OpenAI-compatible server: OpenAI, OpenRouter, vLLM, Ollama, LM Studio, Azure proxy) or `anthropic` | `openai` |
+| `AI_BASE_URL` | Base URL of the server | `https://api.openai.com/v1` |
+| `AI_MODEL` | Model name | `gpt-4o-mini` |
+| **`AI_API_KEY`** | **Your key — empty in the delivered `.env`** | *(empty)* |
+| `AI_TIMEOUT_SECS` | Per-call timeout | `20` |
+| `AI_JSON_MODE` | Send `response_format: json_object` (set `false` if your server rejects it) | `true` |
+| `BIND_ADDR`, `DATABASE_URL`, `STATIC_DIR`, `CORS_ORIGIN`, `RUST_LOG` | See `.env` | |
+
+The key is read only by the backend. It is never sent to the browser, never logged, never stored in the database
+and never included in error messages (the config type redacts it in `Debug`). `.env` is git-ignored; `.env.example`
+is the committed template.
+
+### What the agent does, and what happens when the LLM fails
+
+* **Where the LLM is used:** "Who do you want to become?" (free text → a goal; for careers outside tech it drafts a
+  skill list, capstone, videos, films and a music theme), "Explain this skill" and the coach chat.
+* **Guard rails:** model output must be JSON and is validated (known goal ids, known skill ids, level ranges).
+  Anything invalid is dropped or rejected. Plan numbers (hours, weeks, phases, fit %) always come from the
+  deterministic planner, never from the model. Article URLs written by the model are ignored (search links are used).
+* **Failure behaviour:** timeout / HTTP error / garbage → retry once → deterministic rule-based fallback.
+  Responses are `{ data, source: "model" | "fallback", error }`, and the UI says which one answered and why.
+  With no key configured the agent runs in fallback mode permanently.
+* **Test the fallback:** tick *Simulate LLM outage* in the Goal or Coach UI, or just leave `AI_API_KEY` empty.
+
+## Videos and music
+
+* **YouTube** — every video card shows the real thumbnail (`i.ytimg.com/vi/<id>/hqdefault.jpg`), a direct
+  `youtube.com/watch?v=<id>` link, and plays inline in the privacy-friendly `youtube-nocookie.com` embed when clicked.
+  Seeded videos use verified video IDs. Videos that have no ID yet (e.g. those proposed by the model for a new career)
+  are resolved server-side: search → candidate IDs → oEmbed check that the video exists/is embeddable → cached in
+  `video_cache` (negative results cached for 24 h) and written back to the goal. If resolution is impossible the
+  card degrades to an honestly-labelled "Search on YouTube" link instead of a broken player.
+* **Spotify** — each goal has a `theme` (focus, calm, energetic, jazz, …) chosen from the template, or by the model
+  for custom careers. Playlists live in the `playlists` / `playlist_themes` tables and are shown as embedded
+  Spotify players; a cook gets *Dinner Jazz*, an AI engineer gets focus/electronic lists, and so on.
+
+## API (all under `/api`)
+
+| | |
+|---|---|
+| `GET /health`, `GET /bootstrap` | status (incl. whether AI is configured, never the key) and the full catalog |
+| `GET/POST /users`, `GET/PUT/DELETE /users/:id` | user management |
+| `PUT/DELETE /users/:id/skills/:sid`, `POST /skills/custom` | skill profile, custom skills |
+| `PUT /users/:id/goal`, `PUT/DELETE …/goal/targets/:sid`, `PUT …/goal/pace`, `POST …/goal/reset`, `POST …/goal/preview` | goal, gap editing (add/remove skills), pace, reset, preview |
+| `GET /users/:id/goal-options?direction=` | vertical / horizontal / new-stack / project moves |
+| `GET /users/:id/gaps`, `/plan`, `/weekly-hours`, `/recommendations?skillId=` | analysis, learning path, content |
+| `POST /users/:id/steps/:step/toggle` | progress; plan changes are recorded in the change log |
+| `POST /users/:id/whatif`, `/whatif/apply` | "what happens if the path changes" |
+| `GET /team/matrix` | team skill matrix |
+| `POST /agent/interpret-goal`, `/agent/explain-skill`, `/agent/chat` | the agent |
+| `POST /admin/reset` | restore demo data |
+
+## Tests
+
+```bash
+cd backend && cargo test      # 28 tests: planner engine, agent (fallback, validation, key redaction), YouTube parser, API
+```
+
+The API tests include a parity test that pins the planner's numbers to those of the original JS demo.
+
+## Notes / limitations
+
+* The model path was verified against a mock OpenAI-compatible server (success, garbage output, wrong ids, HTTP 500,
+  hang, key leakage) but not against a live provider — that needs your key.
+* The live YouTube resolver is best-effort (it depends on YouTube's public pages); seeded videos never need it.
+* The Synthwave and Indie Folk playlists are third-party; "Coding Mode" is a Spotify Radio playlist.
+* A few seeded videos have no verified channel name; it is filled in from oEmbed when the card loads.

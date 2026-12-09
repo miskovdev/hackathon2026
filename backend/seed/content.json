@@ -1,0 +1,808 @@
+{
+ "movies": [
+  {
+   "title": "Ex Machina",
+   "year": 2014,
+   "kind": "Film",
+   "why": "A tight thriller about testing an AI system — a gut-level primer on evaluation and alignment.",
+   "tags": [
+    "ai"
+   ]
+  },
+  {
+   "title": "Her",
+   "year": 2013,
+   "kind": "Film",
+   "why": "Conversational interfaces done as product design. Watch for what makes the assistant feel trustworthy.",
+   "tags": [
+    "ai",
+    "frontend"
+   ]
+  },
+  {
+   "title": "AlphaGo",
+   "year": 2017,
+   "kind": "Documentary",
+   "why": "How a learning system beat the best human player — and what the researchers got wrong along the way.",
+   "tags": [
+    "ai"
+   ]
+  },
+  {
+   "title": "Coded Bias",
+   "year": 2020,
+   "kind": "Documentary",
+   "why": "Why evals and data provenance matter once your model touches real people.",
+   "tags": [
+    "ai",
+    "data"
+   ]
+  },
+  {
+   "title": "The Imitation Game",
+   "year": 2014,
+   "kind": "Film",
+   "why": "Problem decomposition under pressure — the original “build a machine to beat the machine”.",
+   "tags": [
+    "ai",
+    "data"
+   ]
+  },
+  {
+   "title": "Moneyball",
+   "year": 2011,
+   "kind": "Film",
+   "why": "Data-driven decisions against intuition, and the politics of changing how a team works.",
+   "tags": [
+    "data",
+    "lead"
+   ]
+  },
+  {
+   "title": "Hidden Figures",
+   "year": 2016,
+   "kind": "Film",
+   "why": "Rigorous computation plus the advocacy it takes to get your work trusted.",
+   "tags": [
+    "data",
+    "lead"
+   ]
+  },
+  {
+   "title": "Apollo 13",
+   "year": 1995,
+   "kind": "Film",
+   "why": "Incident response masterclass: constraints, triage, and a team improvising with what is on the table.",
+   "tags": [
+    "devops",
+    "qa",
+    "lead"
+   ]
+  },
+  {
+   "title": "Chernobyl",
+   "year": 2019,
+   "kind": "Series",
+   "why": "A study in ignoring warning signals. Pairs well with reading about blameless post-mortems.",
+   "tags": [
+    "devops",
+    "qa",
+    "lead"
+   ]
+  },
+  {
+   "title": "Sully",
+   "year": 2016,
+   "kind": "Film",
+   "why": "Simulations vs. reality: why the human factor belongs in every test plan.",
+   "tags": [
+    "qa",
+    "devops"
+   ]
+  },
+  {
+   "title": "Mr. Robot",
+   "year": 2015,
+   "kind": "Series",
+   "why": "Linux, networking and a lot of terminal time — surprisingly accurate and very motivating.",
+   "tags": [
+    "devops",
+    "backend"
+   ]
+  },
+  {
+   "title": "Silicon Valley",
+   "year": 2014,
+   "kind": "Series",
+   "why": "Comedy about architecture choices, scaling pains and founder-vs-engineer tension.",
+   "tags": [
+    "backend",
+    "lead",
+    "all"
+   ]
+  },
+  {
+   "title": "Halt and Catch Fire",
+   "year": 2014,
+   "kind": "Series",
+   "why": "Four seasons of teams building, pivoting and burning out — a lesson in leading builders.",
+   "tags": [
+    "backend",
+    "lead"
+   ]
+  },
+  {
+   "title": "The Social Network",
+   "year": 2010,
+   "kind": "Film",
+   "why": "What shipping fast looks like — including the trade-offs nobody puts in the demo.",
+   "tags": [
+    "frontend",
+    "backend"
+   ]
+  },
+  {
+   "title": "Searching",
+   "year": 2018,
+   "kind": "Film",
+   "why": "A thriller told entirely through screens: great for thinking about UI as narrative.",
+   "tags": [
+    "frontend"
+   ]
+  },
+  {
+   "title": "BlackBerry",
+   "year": 2023,
+   "kind": "Film",
+   "why": "What happens when a platform shifts and a team doesn’t adapt.",
+   "tags": [
+    "mobile",
+    "lead"
+   ]
+  },
+  {
+   "title": "Steve Jobs",
+   "year": 2015,
+   "kind": "Film",
+   "why": "Product obsession, launch pressure and what “insanely great” costs a team.",
+   "tags": [
+    "mobile",
+    "frontend"
+   ]
+  },
+  {
+   "title": "Whiplash",
+   "year": 2014,
+   "kind": "Film",
+   "why": "Deliberate practice at its most extreme — a useful warning as well as a motivator.",
+   "tags": [
+    "all"
+   ]
+  },
+  {
+   "title": "Jiro Dreams of Sushi",
+   "year": 2011,
+   "kind": "Documentary",
+   "why": "Mastery through repetition: the case for polishing fundamentals.",
+   "tags": [
+    "all"
+   ]
+  }
+ ],
+ "videos": [
+  {
+   "youtube_id": "Gjnup-PuquQ",
+   "title": "Docker in 100 Seconds",
+   "channel": "Fireship",
+   "kind": "Quick overview",
+   "tags": [
+    "devops",
+    "backend"
+   ],
+   "skills": [
+    13
+   ]
+  },
+  {
+   "youtube_id": "3c-iBn73dDE",
+   "title": "Docker Tutorial for Beginners [FULL COURSE in 3 Hours]",
+   "channel": "TechWorld with Nana",
+   "kind": "Tutorial",
+   "tags": [
+    "devops",
+    "backend"
+   ],
+   "skills": [
+    13
+   ]
+  },
+  {
+   "youtube_id": "Krpb44XR0bk",
+   "title": "Kubernetes Components explained! Pods, Services, Secrets, ConfigMap",
+   "channel": "TechWorld with Nana",
+   "kind": "Explainer",
+   "tags": [
+    "devops"
+   ],
+   "skills": [
+    88
+   ]
+  },
+  {
+   "youtube_id": "SLB_c_ayRMo",
+   "title": "Terraform Course - Automate your AWS cloud infrastructure",
+   "channel": "freeCodeCamp.org",
+   "kind": "Tutorial",
+   "tags": [
+    "devops"
+   ],
+   "skills": [
+    152,
+    17
+   ]
+  },
+  {
+   "youtube_id": "RGOj5yH7evk",
+   "title": "Git and GitHub for Beginners - Crash Course",
+   "channel": "freeCodeCamp.org",
+   "kind": "Tutorial",
+   "tags": [
+    "all"
+   ],
+   "skills": [
+    233
+   ]
+  },
+  {
+   "youtube_id": "zjkBMFhNj_g",
+   "title": "[1hr Talk] Intro to Large Language Models",
+   "channel": "Andrej Karpathy",
+   "kind": "Talk",
+   "tags": [
+    "ai"
+   ],
+   "skills": [
+    1574,
+    558
+   ]
+  },
+  {
+   "youtube_id": "kCc8FmEb1nY",
+   "title": "Let's build GPT: from scratch, in code, spelled out.",
+   "channel": "Andrej Karpathy",
+   "kind": "Deep dive",
+   "tags": [
+    "ai"
+   ],
+   "skills": [
+    385,
+    1574
+   ]
+  },
+  {
+   "youtube_id": "aircAruvnKk",
+   "title": "But what is a neural network? | Deep learning chapter 1",
+   "channel": "3Blue1Brown",
+   "kind": "Explainer",
+   "tags": [
+    "ai"
+   ],
+   "skills": [
+    385
+   ]
+  },
+  {
+   "youtube_id": "BDpFBbOQ-dM",
+   "title": "What is Retrieval Augmented Generation (RAG)?",
+   "channel": "",
+   "kind": "Quick overview",
+   "tags": [
+    "ai"
+   ],
+   "skills": [
+    1319
+   ]
+  },
+  {
+   "youtube_id": "_ZvnD73m40o",
+   "title": "Prompt Engineering Tutorial",
+   "channel": "freeCodeCamp.org",
+   "kind": "Tutorial",
+   "tags": [
+    "ai"
+   ],
+   "skills": [
+    559,
+    558
+   ]
+  },
+  {
+   "youtube_id": "qR_yS24SPRg",
+   "title": "Claude Code: Best Practices for Agentic Coding",
+   "channel": "Anthropic",
+   "kind": "Talk",
+   "tags": [
+    "ai"
+   ],
+   "skills": [
+    1628
+   ]
+  },
+  {
+   "youtube_id": "tLKKmouUams",
+   "title": "FastAPI Course for Beginners",
+   "channel": "freeCodeCamp.org",
+   "kind": "Tutorial",
+   "tags": [
+    "ai",
+    "backend"
+   ],
+   "skills": [
+    430,
+    75
+   ]
+  },
+  {
+   "youtube_id": "ZyhVh-qRZPA",
+   "title": "Python Pandas Tutorial (Part 1): Getting Started with Data Analysis",
+   "channel": "Corey Schafer",
+   "kind": "Tutorial",
+   "tags": [
+    "data",
+    "ai"
+   ],
+   "skills": [
+    173,
+    75
+   ]
+  },
+  {
+   "youtube_id": "PHsC_t0j1dU",
+   "title": "Data Engineering Course for Beginners",
+   "channel": "freeCodeCamp.org",
+   "kind": "Tutorial",
+   "tags": [
+    "data"
+   ],
+   "skills": [
+    179
+   ]
+  },
+  {
+   "youtube_id": "qw--VYLpxG4",
+   "title": "Learn PostgreSQL Tutorial - Full Course for Beginners",
+   "channel": "freeCodeCamp.org",
+   "kind": "Tutorial",
+   "tags": [
+    "backend",
+    "data"
+   ],
+   "skills": [
+    14,
+    92
+   ]
+  },
+  {
+   "youtube_id": "rv4LlmLmVWk",
+   "title": "Microservices explained - the What, Why and How?",
+   "channel": "TechWorld with Nana",
+   "kind": "Explainer",
+   "tags": [
+    "backend",
+    "lead"
+   ],
+   "skills": [
+    71
+   ]
+  },
+  {
+   "youtube_id": "SxdOUGdseq4",
+   "title": "\"Simple Made Easy\" - Rich Hickey (2011)",
+   "channel": "Rich Hickey",
+   "kind": "Talk",
+   "tags": [
+    "backend",
+    "lead"
+   ],
+   "skills": [
+    71
+   ]
+  },
+  {
+   "youtube_id": "5cr2Yn_MrKg",
+   "title": "Being Glue",
+   "channel": "Tanya Reilly",
+   "kind": "Talk",
+   "tags": [
+    "lead"
+   ],
+   "skills": [
+    60,
+    231
+   ]
+  },
+  {
+   "youtube_id": "URSWYvyc42M",
+   "title": "The Magic Tricks of Testing (RailsConf 2013)",
+   "channel": "Sandi Metz",
+   "kind": "Talk",
+   "tags": [
+    "qa",
+    "backend"
+   ],
+   "skills": [
+    414,
+    452
+   ]
+  },
+  {
+   "youtube_id": "DcVYaZ8QDsw",
+   "title": "Get started with end-to-end testing: Playwright",
+   "channel": "",
+   "kind": "Tutorial",
+   "tags": [
+    "qa",
+    "frontend"
+   ],
+   "skills": [
+    521
+   ]
+  },
+  {
+   "youtube_id": "bMknfKXIFA8",
+   "title": "React Course - Beginner's Tutorial for React JavaScript Library",
+   "channel": "freeCodeCamp.org",
+   "kind": "Tutorial",
+   "tags": [
+    "frontend"
+   ],
+   "skills": [
+    9
+   ]
+  },
+  {
+   "youtube_id": "YS4e4q9oBaU",
+   "title": "Learn Go Programming - Golang Tutorial for Beginners",
+   "channel": "",
+   "kind": "Tutorial",
+   "tags": [
+    "backend"
+   ],
+   "skills": [
+    52
+   ]
+  },
+  {
+   "youtube_id": "VPvVD8t02U8",
+   "title": "Flutter Course for Beginners",
+   "channel": "freeCodeCamp.org",
+   "kind": "Tutorial",
+   "tags": [
+    "mobile"
+   ],
+   "skills": [
+    42,
+    186
+   ]
+  }
+ ],
+ "articles": [
+  {
+   "title": "Get started with Docker",
+   "source": "docs.docker.com",
+   "url": "https://docs.docker.com/get-started/",
+   "why": "The official hands-on path from first container to compose.",
+   "tags": [
+    "devops",
+    "backend"
+   ],
+   "skills": [
+    13
+   ]
+  },
+  {
+   "title": "Learn Kubernetes Basics",
+   "source": "kubernetes.io",
+   "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+   "why": "Interactive modules covering deploy, expose, scale and update.",
+   "tags": [
+    "devops"
+   ],
+   "skills": [
+    88
+   ]
+  },
+  {
+   "title": "Terraform tutorials",
+   "source": "developer.hashicorp.com",
+   "url": "https://developer.hashicorp.com/terraform/tutorials",
+   "why": "Guided labs for the core workflow: init, plan, apply.",
+   "tags": [
+    "devops"
+   ],
+   "skills": [
+    152
+   ]
+  },
+  {
+   "title": "Google SRE Book",
+   "source": "sre.google",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "Chapters on SLOs, incident response and post-mortems — read selectively.",
+   "tags": [
+    "devops",
+    "lead"
+   ],
+   "skills": [
+    134,
+    88
+   ]
+  },
+  {
+   "title": "The Twelve-Factor App",
+   "source": "12factor.net",
+   "url": "https://12factor.net/",
+   "why": "A 20-minute read that still shapes how services are built and deployed.",
+   "tags": [
+    "backend",
+    "devops"
+   ],
+   "skills": [
+    71,
+    13
+   ]
+  },
+  {
+   "title": "Microservices",
+   "source": "martinfowler.com",
+   "url": "https://martinfowler.com/articles/microservices.html",
+   "why": "The reference definition, with honest trade-offs.",
+   "tags": [
+    "backend",
+    "lead"
+   ],
+   "skills": [
+    71
+   ]
+  },
+  {
+   "title": "The Practical Test Pyramid",
+   "source": "martinfowler.com",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "why": "Where to invest in unit, service and UI tests.",
+   "tags": [
+    "qa",
+    "backend"
+   ],
+   "skills": [
+    414,
+    452
+   ]
+  },
+  {
+   "title": "Use The Index, Luke",
+   "source": "use-the-index-luke.com",
+   "url": "https://use-the-index-luke.com/",
+   "why": "SQL indexing explained for developers — fastest way to level up on databases.",
+   "tags": [
+    "backend",
+    "data"
+   ],
+   "skills": [
+    14,
+    92
+   ]
+  },
+  {
+   "title": "Building effective agents",
+   "source": "anthropic.com",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "why": "Practical patterns for workflows vs. agents, and when to keep things simple.",
+   "tags": [
+    "ai"
+   ],
+   "skills": [
+    1574,
+    558,
+    1319
+   ]
+  },
+  {
+   "title": "Prompt engineering overview",
+   "source": "docs.claude.com",
+   "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+   "why": "Techniques you can apply immediately: clarity, examples, structure.",
+   "tags": [
+    "ai"
+   ],
+   "skills": [
+    559,
+    1628
+   ]
+  },
+  {
+   "title": "Patterns for Building LLM-based Systems & Products",
+   "source": "eugeneyan.com",
+   "url": "https://eugeneyan.com/writing/llm-patterns/",
+   "why": "Evals, RAG, guardrails and caching — the production checklist.",
+   "tags": [
+    "ai"
+   ],
+   "skills": [
+    1319,
+    1574
+   ]
+  },
+  {
+   "title": "FastAPI tutorial – user guide",
+   "source": "fastapi.tiangolo.com",
+   "url": "https://fastapi.tiangolo.com/tutorial/",
+   "why": "Excellent docs; the first four pages get you shipping.",
+   "tags": [
+    "ai",
+    "backend"
+   ],
+   "skills": [
+    430,
+    75
+   ]
+  },
+  {
+   "title": "10 minutes to pandas",
+   "source": "pandas.pydata.org",
+   "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+   "why": "A fast, runnable orientation to DataFrames.",
+   "tags": [
+    "data",
+    "ai"
+   ],
+   "skills": [
+    173
+   ]
+  },
+  {
+   "title": "Playwright: Getting started",
+   "source": "playwright.dev",
+   "url": "https://playwright.dev/docs/intro",
+   "why": "Install, record, run — you can have a passing test in 15 minutes.",
+   "tags": [
+    "qa",
+    "frontend"
+   ],
+   "skills": [
+    521
+   ]
+  },
+  {
+   "title": "Learn React",
+   "source": "react.dev",
+   "url": "https://react.dev/learn",
+   "why": "The current official tutorial, built around thinking in components.",
+   "tags": [
+    "frontend"
+   ],
+   "skills": [
+    9
+   ]
+  },
+  {
+   "title": "Learn Next.js",
+   "source": "nextjs.org",
+   "url": "https://nextjs.org/learn",
+   "why": "A guided dashboard app that covers routing, data and deployment.",
+   "tags": [
+    "frontend"
+   ],
+   "skills": [
+    113
+   ]
+  },
+  {
+   "title": "web.dev Learn",
+   "source": "web.dev",
+   "url": "https://web.dev/learn",
+   "why": "Structured CSS, HTML and performance courses by the Chrome team.",
+   "tags": [
+    "frontend"
+   ],
+   "skills": [
+    22,
+    21
+   ]
+  },
+  {
+   "title": "A Tour of Go",
+   "source": "go.dev",
+   "url": "https://go.dev/tour/",
+   "why": "Interactive, runs in the browser; finish it in an evening.",
+   "tags": [
+    "backend"
+   ],
+   "skills": [
+    52
+   ]
+  },
+  {
+   "title": "Flutter codelabs",
+   "source": "docs.flutter.dev",
+   "url": "https://docs.flutter.dev/codelabs",
+   "why": "Short, guided builds — start with the first app codelab.",
+   "tags": [
+    "mobile"
+   ],
+   "skills": [
+    42,
+    186
+   ]
+  },
+  {
+   "title": "Staff archetypes",
+   "source": "staffeng.com",
+   "url": "https://staffeng.com/guides/staff-archetypes/",
+   "why": "Four shapes senior technical leadership takes — helps you choose yours.",
+   "tags": [
+    "lead",
+    "backend"
+   ],
+   "skills": [
+    60
+   ]
+  },
+  {
+   "title": "Software Engineering at Google",
+   "source": "abseil.io",
+   "url": "https://abseil.io/resources/swe-book",
+   "why": "Free book on culture, process and tooling at scale.",
+   "tags": [
+    "lead",
+    "backend",
+    "qa"
+   ],
+   "skills": [
+    233,
+    414
+   ]
+  },
+  {
+   "title": "The Scrum Guide",
+   "source": "scrumguides.org",
+   "url": "https://scrumguides.org/",
+   "why": "The short, authoritative source — worth reading once in full.",
+   "tags": [
+    "lead"
+   ],
+   "skills": [
+    232,
+    231
+   ]
+  },
+  {
+   "title": "GitHub Actions quickstart",
+   "source": "docs.github.com",
+   "url": "https://docs.github.com/en/actions/quickstart",
+   "why": "Your first workflow in five minutes.",
+   "tags": [
+    "devops",
+    "qa"
+   ],
+   "skills": [
+    1183
+   ]
+  },
+  {
+   "title": "The Missing Semester",
+   "source": "missing.csail.mit.edu",
+   "url": "https://missing.csail.mit.edu/",
+   "why": "Shell, editors, Git and debugging — the tools that compound.",
+   "tags": [
+    "devops",
+    "backend"
+   ],
+   "skills": [
+    204,
+    97,
+    233
+   ]
+  }
+ ]
+}
