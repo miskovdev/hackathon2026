@@ -1,2 +1,93 @@
-# hackathon2026
-My solution to "Go beyond your stack" challenge.
+# Go beyond your stack — learning path service
+
+**Stack I built in: Rust.** Interface: REST API plus a web UI, served by the same Rust binary.
+
+The service stores a skill profile, computes the gap between the profile and a goal, builds a
+learning path over the skill graph, tracks progress as steps are completed, and uses an LLM to
+explain each step and to turn free-text goals into skills — with a deterministic graph-only
+fallback when the model call fails.
+
+## How to run it locally
+
+Prereqs: Rust (`cargo`), and Node only if you want to rebuild the UI.
+
+```bash
+# 1. build the UI (one time; the Rust binary serves it)
+cd frontend
+npm install
+npm run build
+
+# 2. run the service: API + UI on http://127.0.0.1:8080
+cd ../backend
+cargo run --release
+```
+
+Open `http://127.0.0.1:8080`. The SQLite file `beyond.db` is created next to the binary and
+seeded from `backend/data/skills.json`.
+
+Optional environment (all defaults work, no key needed):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `LLM_BASE_URL` | unset | OpenAI-compatible base URL, e.g. `http://localhost:1234/v1`. Unset = graph only. |
+| `LLM_MODEL` | `local` | model name sent to the endpoint |
+| `LLM_API_KEY` | unset | sent as `Bearer` only if set; never committed |
+| `LLM_TIMEOUT_SECS` | `20` | per-call timeout |
+| `LLM_RETRIES` | `1` | retries before the fallback |
+| `DB_PATH` | `beyond.db` | SQLite file |
+| `BIND_ADDR` | `127.0.0.1:8080` | listen address |
+| `UI_DIST` | `../frontend/dist` | where the built UI lives |
+
+**No secrets are stored anywhere** — not in the repo, not in the database, not in `.env`.
+
+For the frontend dev server (hot reload), `npm run dev` in `frontend/` proxies `/api` to the Rust
+service.
+
+## The five core capabilities, and where they live
+
+| Capability | Where |
+|---|---|
+| Skill profile | `users`, `user_skills` (level 1–5, years of experience), goal as role/project/stack — `backend/src/store.rs`, `PUT /api/users/{id}/skills` |
+| Gap analysis | `graph::requirements` + `graph::gap`: goal skills expanded up the tree, bucketed into missing / insufficient / covered. Extras can be added and removed — `POST /api/users/{id}/gap` |
+| Learning path | `graph::build_path`: every required skill, parents first, ordered by depth then required level — `POST /api/users/{id}/path` |
+| Progress check | `POST /api/users/{id}/steps/{step_id}/complete` raises the skill to the target level, recomputes the path, and returns the diff: what became active, what got blocked, what was added, removed or invalidated |
+| Agent feature | `backend/src/agent.rs`: per-step coaching and free-text goal → skill ids, with `source`/`degraded` flags and a deterministic fallback in `backend/src/fallback.rs` |
+
+## Demo script (for the 3-minute video)
+
+1. Create a profile, add two skills with levels (skill profile).
+2. Pick a role preset, show the gap report: missing, insufficient, covered (gap analysis).
+3. Show the ordered path: prerequisites before children, with blockers (learning path).
+4. Complete a step; the diff shows the child becoming active (progress check).
+5. Add an extra skill, then remove a required skill; the diff shows added/blocked steps (path changes).
+6. Ask the agent about the active step (agent feature, `source: llm`).
+7. Stop the model server, ask again: same shape, `source: fallback`, `degraded: true`, visible note.
+
+## Tests
+
+```bash
+cd backend
+cargo test
+```
+
+Covers the graph rules, gap buckets, path ordering, blocking, the diff, the SQLite store,
+the fallback, and the full five-capability flow through the HTTP API.
+
+## Layout
+
+```
+backend/   Rust: Axum API, SQLite store, skill graph, agent layer, static UI
+frontend/  Vue 3 + Vite + TypeScript interface
+contract.md  the API contract the frontend is written against
+.worklog/  decision log, linked to commits by Decision: Dn trailers
+AGENTS.md  agent configuration for this repo
+```
+
+`contract.md` is the boundary between the two halves: the frontend is written against it and
+cannot invent endpoints.
+
+## Rules notes
+
+- Built in the assigned stack: Rust (Far tier for PHP). The Vue app is the interface layer.
+- No client code, no client data, no secrets.
+- Git history is not squashed, rebased or force-pushed.
