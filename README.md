@@ -11,6 +11,10 @@ fallback when the model call fails.
 
 Prereqs: Rust (`cargo`), and Node only if you want to rebuild the UI.
 
+On Windows, `cargo build` needs a C toolchain in `PATH` (MSVC Build Tools, or a MinGW-w64
+install), because the bundled SQLite is compiled from C source. `winget install Microsoft.VisualStudio.2022.BuildTools`
+with the "Desktop development with C++" workload is the usual route.
+
 ```bash
 # 1. build the UI (one time; the Rust binary serves it)
 cd frontend
@@ -94,8 +98,10 @@ cd backend
 cargo test
 ```
 
-Covers the graph rules, gap buckets, path ordering, blocking, the diff, the SQLite store,
-the fallback, and the full five-capability flow through the HTTP API.
+19 tests, all passing: 13 unit tests over the graph rules (prerequisite expansion, gap
+buckets, path order, blocking, the diff), the SQLite store, and the agent layer; 6 integration
+tests that drive the five capabilities through the HTTP API with no LLM configured, including
+the degraded fallback and the error shapes. `cargo fmt` and `cargo clippy` are clean.
 
 ## Layout
 

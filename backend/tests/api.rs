@@ -1,7 +1,7 @@
-use beyond::{agent, api, graph::SkillGraph, store::Store};
 use axum::body::Body;
 use axum::http::{Method, Request};
 use axum::Router;
+use beyond::{agent, api, graph::SkillGraph, store::Store};
 use serde_json::Value;
 use std::sync::Arc;
 use tower::ServiceExt;
@@ -25,21 +25,22 @@ async fn json_body(response: axum::response::Response) -> Value {
     serde_json::from_str(&String::from_utf8_lossy(&bytes)).expect("json")
 }
 
-async fn call(
-    app: Router,
-    method: Method,
-    uri: &str,
-    body: Option<Value>,
-) -> (u16, Value) {
+async fn call(app: Router, method: Method, uri: &str, body: Option<Value>) -> (u16, Value) {
     let request = match body {
         Some(v) => Request::builder()
             .method(method)
             .uri(uri)
             .header("content-type", "application/json")
             .body(Body::from(v.to_string())),
-        None => Request::builder().method(method).uri(uri).body(Body::empty()),
+        None => Request::builder()
+            .method(method)
+            .uri(uri)
+            .body(Body::empty()),
     };
-    let response = app.oneshot(request.expect("request")).await.expect("response");
+    let response = app
+        .oneshot(request.expect("request"))
+        .await
+        .expect("response");
     let status = response.status().as_u16();
     (status, json_body(response).await)
 }
@@ -109,7 +110,9 @@ async fn the_five_capabilities_work_end_to_end() {
     assert!(names.contains(&"Data Engineering".to_string()));
     assert!(names.contains(&"Python".to_string()));
     let insufficient = gap["insufficient"].as_array().unwrap();
-    assert!(insufficient.iter().any(|i| i["skill_id"] == 92 && i["current_level"] == 3));
+    assert!(insufficient
+        .iter()
+        .any(|i| i["skill_id"] == 92 && i["current_level"] == 3));
 
     // 3. learning path: prerequisites before children, Python before Pandas
     let (status, path) = call(
@@ -121,23 +124,38 @@ async fn the_five_capabilities_work_end_to_end() {
     .await;
     assert_eq!(status, 200);
     let steps = path["steps"].as_array().unwrap();
-    let python = steps.iter().find(|s| s["skill_id"] == 75).expect("python step");
-    let pandas = steps.iter().find(|s| s["skill_id"] == 173).expect("pandas step");
+    let python = steps
+        .iter()
+        .find(|s| s["skill_id"] == 75)
+        .expect("python step");
+    let pandas = steps
+        .iter()
+        .find(|s| s["skill_id"] == 173)
+        .expect("pandas step");
     assert_eq!(pandas["status"], "pending");
-    assert_eq!(pandas["blocked_by"].as_array().unwrap(), &[serde_json::json!(75)]);
+    assert_eq!(
+        pandas["blocked_by"].as_array().unwrap(),
+        &[serde_json::json!(75)]
+    );
     assert!(python["position"].as_u64().unwrap() < pandas["position"].as_u64().unwrap());
 
     // 4. progress check: finishing Python unblocks Pandas
     let (status, progress) = call(
         app.clone(),
         Method::POST,
-        &format!("/api/users/{user}/steps/{}/complete", python["id"].as_i64().unwrap()),
+        &format!(
+            "/api/users/{user}/steps/{}/complete",
+            python["id"].as_i64().unwrap()
+        ),
         None,
     )
     .await;
     assert_eq!(status, 200);
     let changes = &progress["changes"];
-    assert!(changes["newly_active"].as_array().unwrap().contains(&serde_json::json!(173)));
+    assert!(changes["newly_active"]
+        .as_array()
+        .unwrap()
+        .contains(&serde_json::json!(173)));
     assert_eq!(
         progress["steps"]
             .as_array()

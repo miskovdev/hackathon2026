@@ -1,6 +1,5 @@
 use crate::domain::{
-    DomainError, GapItem, GapReport, PathChanges, PathStep, Requirement, Skill, SkillId,
-    StepStatus,
+    DomainError, GapItem, GapReport, PathChanges, PathStep, Requirement, Skill, SkillId, StepStatus,
 };
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
@@ -39,6 +38,15 @@ impl SkillGraph {
 
     pub fn get(&self, id: SkillId) -> Option<&Skill> {
         self.skills.get(&id)
+    }
+
+    pub fn has(&self, id: SkillId) -> bool {
+        self.skills.contains_key(&id)
+    }
+
+    /// The skills this node unlocks, in graph order.
+    pub fn children(&self, id: SkillId) -> Vec<SkillId> {
+        self.children.get(&id).cloned().unwrap_or_default()
     }
 
     pub fn name(&self, id: SkillId) -> String {
@@ -276,7 +284,7 @@ pub fn diff(old: &[PathStep], new: &[PathStep]) -> PathChanges {
         }
     }
     for (id, status) in &old_status {
-        if new_status.get(id).is_none() {
+        if !new_status.contains_key(id) {
             changes.removed_steps.push(*id);
         }
         if *status == StepStatus::Done && new_status.get(id) != Some(&StepStatus::Done) {
@@ -400,7 +408,10 @@ mod tests {
         let after = build_path(&g, &reqs, &after_levels);
         let changes = diff(&before, &after);
         assert!(changes.newly_active.contains(&14));
-        assert_eq!(after.iter().find(|s| s.skill_id == 92).unwrap().status, StepStatus::Done);
+        assert_eq!(
+            after.iter().find(|s| s.skill_id == 92).unwrap().status,
+            StepStatus::Done
+        );
     }
 
     #[test]

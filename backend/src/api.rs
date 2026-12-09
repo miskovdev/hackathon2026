@@ -1,6 +1,6 @@
 use crate::agent::Agent;
 use crate::domain::*;
-use crate::graph::{self, SkillGraph, status_from_str, status_str};
+use crate::graph::{self, status_from_str, status_str, SkillGraph};
 use crate::store::Store;
 use axum::extract::{Path as UrlPath, State};
 use axum::http::StatusCode;
@@ -34,14 +34,16 @@ pub fn router(app: App) -> Router {
         .route("/api/users/{id}/extras/{skill_id}", delete(remove_extra))
         .route("/api/users/{id}/gap", post(gap_analysis))
         .route("/api/users/{id}/path", post(path))
-        .route("/api/users/{id}/steps/{step_id}/complete", post(complete_step))
+        .route(
+            "/api/users/{id}/steps/{step_id}/complete",
+            post(complete_step),
+        )
         .route("/api/agent/explain", post(explain))
         .route("/api/agent/goal", post(match_goal))
         .with_state(shared);
 
     // The Rust binary serves the built UI, so one port is the whole service.
-    let ui_root = std::env::var("UI_DIST")
-        .unwrap_or_else(|_| "../frontend/dist".to_string());
+    let ui_root = std::env::var("UI_DIST").unwrap_or_else(|_| "../frontend/dist".to_string());
     let ui = ServeDir::new(&ui_root).fallback(ServeFile::new(format!("{ui_root}/index.html")));
     api.fallback_service(ui)
 }
@@ -145,7 +147,12 @@ async fn create_user(
     }
     let id = app
         .store
-        .create_user(&input.name, kind_str(input.goal.kind), &input.goal.label, &input.goal.free_text)
+        .create_user(
+            &input.name,
+            kind_str(input.goal.kind),
+            &input.goal.label,
+            &input.goal.free_text,
+        )
         .await?;
     materialize(&app, id).await?;
     Ok((StatusCode::CREATED, Json(profile(&app, id).await?)))
@@ -160,7 +167,10 @@ async fn list_users(State(app): State<Shared>) -> ApiResult<Json<Vec<UserProfile
     Ok(Json(out))
 }
 
-async fn get_user(State(app): State<Shared>, UrlPath(id): UrlPath<UserId>) -> ApiResult<Json<UserProfile>> {
+async fn get_user(
+    State(app): State<Shared>,
+    UrlPath(id): UrlPath<UserId>,
+) -> ApiResult<Json<UserProfile>> {
     if !app.store.user_exists(id).await? {
         return Err(DomainError::UserNotFound(id).into());
     }
@@ -175,7 +185,7 @@ async fn put_skill(
     if input.level < MIN_LEVEL || input.level > MAX_LEVEL {
         return Err(DomainError::LevelOutOfRange(input.level).into());
     }
-    if app.graph.get(input.skill_id).is_none() {
+    if !app.graph.has(input.skill_id) {
         return Err(DomainError::SkillNotFound(input.skill_id).into());
     }
     app.store
@@ -294,7 +304,9 @@ async fn complete_step(
         .find(|(s, _, _, _)| *s == skill_id)
         .map(|(_, _, _, y)| y)
         .unwrap_or(0.0);
-    app.store.set_user_skill(id, skill_id, target, years + 0.5).await?;
+    app.store
+        .set_user_skill(id, skill_id, target, years + 0.5)
+        .await?;
 
     let (path_id, steps) = recompute(&app, id).await?;
     Ok(Json(ProgressReport {
@@ -309,7 +321,7 @@ async fn explain(
     State(app): State<Shared>,
     Json(input): Json<ExplainInput>,
 ) -> ApiResult<Json<ExplainPayload>> {
-    if app.graph.get(input.skill_id).is_none() {
+    if !app.graph.has(input.skill_id) {
         return Err(DomainError::SkillNotFound(input.skill_id).into());
     }
     let goal = app.store.goal_of(input.user_id).await?;
@@ -351,7 +363,12 @@ async fn materialize(app: &Shared, user: UserId) -> Result<(), ApiError> {
             }
             for m in &matched.skills {
                 app.store
-                    .add_goal_skill(user, m.skill_id, level_from_confidence(m.confidence), "goal")
+                    .add_goal_skill(
+                        user,
+                        m.skill_id,
+                        level_from_confidence(m.confidence),
+                        "goal",
+                    )
                     .await?;
             }
         }
@@ -359,14 +376,23 @@ async fn materialize(app: &Shared, user: UserId) -> Result<(), ApiError> {
             app.store.add_goal_skill(user, skill, level, "role").await?;
         }
     } else {
-        let text = if free_text.is_empty() { &label } else { &free_text };
+        let text = if free_text.is_empty() {
+            &label
+        } else {
+            &free_text
+        };
         let matched = app.agent.match_goal(&app.graph, text).await;
         if matched.skills.is_empty() {
             return Err(DomainError::EmptyGoal.into());
         }
         for m in &matched.skills {
             app.store
-                .add_goal_skill(user, m.skill_id, level_from_confidence(m.confidence), "goal")
+                .add_goal_skill(
+                    user,
+                    m.skill_id,
+                    level_from_confidence(m.confidence),
+                    "goal",
+                )
                 .await?;
         }
     }
@@ -405,16 +431,18 @@ async fn stored_steps(app: &Shared, path_id: i64) -> Result<Vec<PathStep>, ApiEr
     let rows = app.store.path_steps(path_id).await?;
     Ok(rows
         .into_iter()
-        .map(|(id, position, skill_id, target, status, reason, blocked_by)| PathStep {
-            id,
-            position,
-            skill_id,
-            name: app.graph.name(skill_id),
-            target_level: target,
-            status: status_from_str(&status),
-            blocked_by: serde_json::from_str(&blocked_by).unwrap_or_default(),
-            reason,
-        })
+        .map(
+            |(id, position, skill_id, target, status, reason, blocked_by)| PathStep {
+                id,
+                position,
+                skill_id,
+                name: app.graph.name(skill_id),
+                target_level: target,
+                status: status_from_str(&status),
+                blocked_by: serde_json::from_str(&blocked_by).unwrap_or_default(),
+                reason,
+            },
+        )
         .collect())
 }
 

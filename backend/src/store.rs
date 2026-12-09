@@ -84,7 +84,7 @@ impl Store {
 
     pub async fn graph(&self) -> Result<SkillGraph, DomainError> {
         let rows = {
-            let mut guard = self.conn.lock().await;
+            let guard = self.conn.lock().await;
             let mut stmt = guard
                 .prepare("SELECT id, name, parent_id FROM skills ORDER BY id")
                 .map_err(storage_err)?;
@@ -106,7 +106,7 @@ impl Store {
 
     pub async fn roles(&self) -> Result<Vec<Role>, DomainError> {
         let roles = {
-            let mut guard = self.conn.lock().await;
+            let guard = self.conn.lock().await;
             let mut stmt = guard
                 .prepare("SELECT id, name, description FROM roles ORDER BY id")
                 .map_err(storage_err)?;
@@ -130,7 +130,7 @@ impl Store {
     }
 
     async fn role_skills(&self, role_id: i64) -> Result<Vec<RoleSkill>, DomainError> {
-        let mut guard = self.conn.lock().await;
+        let guard = self.conn.lock().await;
         let mut stmt = guard
             .prepare(
                 "SELECT rs.skill_id, s.name, rs.required_level FROM role_skills rs
@@ -152,8 +152,11 @@ impl Store {
         Ok(rows)
     }
 
-    pub async fn role_skill_pairs(&self, role_name: &str) -> Result<Vec<(SkillId, u8)>, DomainError> {
-        let mut guard = self.conn.lock().await;
+    pub async fn role_skill_pairs(
+        &self,
+        role_name: &str,
+    ) -> Result<Vec<(SkillId, u8)>, DomainError> {
+        let guard = self.conn.lock().await;
         let mut stmt = guard
             .prepare(
                 "SELECT rs.skill_id, rs.required_level FROM roles r
@@ -170,8 +173,14 @@ impl Store {
         Ok(rows)
     }
 
-    pub async fn create_user(&self, name: &str, kind: &str, label: &str, free_text: &str) -> Result<UserId, DomainError> {
-        let mut guard = self.conn.lock().await;
+    pub async fn create_user(
+        &self,
+        name: &str,
+        kind: &str,
+        label: &str,
+        free_text: &str,
+    ) -> Result<UserId, DomainError> {
+        let guard = self.conn.lock().await;
         guard
             .execute(
                 "INSERT INTO users (name, goal_kind, goal_label, goal_free_text) VALUES (?1, ?2, ?3, ?4)",
@@ -182,7 +191,7 @@ impl Store {
     }
 
     pub async fn user_exists(&self, id: UserId) -> Result<bool, DomainError> {
-        let mut guard = self.conn.lock().await;
+        let guard = self.conn.lock().await;
         let count = guard
             .query_row(
                 "SELECT count(*) FROM users WHERE id = ?1",
@@ -194,7 +203,7 @@ impl Store {
     }
 
     pub async fn goal_of(&self, id: UserId) -> Result<(String, String, String), DomainError> {
-        let mut guard = self.conn.lock().await;
+        let guard = self.conn.lock().await;
         let row = guard.query_row(
             "SELECT goal_kind, goal_label, goal_free_text FROM users WHERE id = ?1",
             params![id],
@@ -213,8 +222,14 @@ impl Store {
         Ok(row)
     }
 
-    pub async fn set_goal(&self, id: UserId, kind: &str, label: &str, free_text: &str) -> Result<(), DomainError> {
-        let mut guard = self.conn.lock().await;
+    pub async fn set_goal(
+        &self,
+        id: UserId,
+        kind: &str,
+        label: &str,
+        free_text: &str,
+    ) -> Result<(), DomainError> {
+        let guard = self.conn.lock().await;
         guard
             .execute(
                 "UPDATE users SET goal_kind = ?2, goal_label = ?3, goal_free_text = ?4 WHERE id = ?1",
@@ -225,7 +240,7 @@ impl Store {
     }
 
     pub async fn users(&self) -> Result<Vec<(UserId, String)>, DomainError> {
-        let mut guard = self.conn.lock().await;
+        let guard = self.conn.lock().await;
         let mut stmt = guard
             .prepare("SELECT id, name FROM users ORDER BY id")
             .map_err(storage_err)?;
@@ -237,8 +252,14 @@ impl Store {
         Ok(rows)
     }
 
-    pub async fn set_user_skill(&self, user: UserId, skill: SkillId, level: u8, years: f64) -> Result<(), DomainError> {
-        let mut guard = self.conn.lock().await;
+    pub async fn set_user_skill(
+        &self,
+        user: UserId,
+        skill: SkillId,
+        level: u8,
+        years: f64,
+    ) -> Result<(), DomainError> {
+        let guard = self.conn.lock().await;
         guard
             .execute(
                 "INSERT INTO user_skills (user_id, skill_id, level, years_experience) VALUES (?1, ?2, ?3, ?4)
@@ -250,7 +271,7 @@ impl Store {
     }
 
     pub async fn remove_user_skill(&self, user: UserId, skill: SkillId) -> Result<(), DomainError> {
-        let mut guard = self.conn.lock().await;
+        let guard = self.conn.lock().await;
         guard
             .execute(
                 "DELETE FROM user_skills WHERE user_id = ?1 AND skill_id = ?2",
@@ -260,8 +281,11 @@ impl Store {
         Ok(())
     }
 
-    pub async fn user_skills(&self, user: UserId) -> Result<Vec<(SkillId, String, u8, f64)>, DomainError> {
-        let mut guard = self.conn.lock().await;
+    pub async fn user_skills(
+        &self,
+        user: UserId,
+    ) -> Result<Vec<(SkillId, String, u8, f64)>, DomainError> {
+        let guard = self.conn.lock().await;
         let mut stmt = guard
             .prepare(
                 "SELECT us.skill_id, s.name, us.level, us.years_experience FROM user_skills us
@@ -285,11 +309,20 @@ impl Store {
 
     pub async fn levels(&self, user: UserId) -> Result<HashMap<SkillId, u8>, DomainError> {
         let skills = self.user_skills(user).await?;
-        Ok(skills.into_iter().map(|(id, _, level, _)| (id, level)).collect())
+        Ok(skills
+            .into_iter()
+            .map(|(id, _, level, _)| (id, level))
+            .collect())
     }
 
-    pub async fn add_goal_skill(&self, user: UserId, skill: SkillId, level: u8, source: &str) -> Result<(), DomainError> {
-        let mut guard = self.conn.lock().await;
+    pub async fn add_goal_skill(
+        &self,
+        user: UserId,
+        skill: SkillId,
+        level: u8,
+        source: &str,
+    ) -> Result<(), DomainError> {
+        let guard = self.conn.lock().await;
         guard
             .execute(
                 "INSERT INTO goal_skills (user_id, skill_id, required_level, source) VALUES (?1, ?2, ?3, ?4)
@@ -301,7 +334,7 @@ impl Store {
     }
 
     pub async fn remove_goal_skill(&self, user: UserId, skill: SkillId) -> Result<(), DomainError> {
-        let mut guard = self.conn.lock().await;
+        let guard = self.conn.lock().await;
         guard
             .execute(
                 "DELETE FROM goal_skills WHERE user_id = ?1 AND skill_id = ?2",
@@ -312,7 +345,7 @@ impl Store {
     }
 
     pub async fn clear_goal_skills(&self, user: UserId) -> Result<(), DomainError> {
-        let mut guard = self.conn.lock().await;
+        let guard = self.conn.lock().await;
         guard
             .execute("DELETE FROM goal_skills WHERE user_id = ?1", params![user])
             .map_err(storage_err)?;
@@ -320,7 +353,7 @@ impl Store {
     }
 
     pub async fn goal_skills(&self, user: UserId) -> Result<Vec<(SkillId, u8)>, DomainError> {
-        let mut guard = self.conn.lock().await;
+        let guard = self.conn.lock().await;
         let mut stmt = guard
             .prepare("SELECT skill_id, required_level FROM goal_skills WHERE user_id = ?1 ORDER BY skill_id")
             .map_err(storage_err)?;
@@ -361,7 +394,7 @@ impl Store {
     }
 
     pub async fn latest_path_id(&self, user: UserId) -> Result<Option<i64>, DomainError> {
-        let mut guard = self.conn.lock().await;
+        let guard = self.conn.lock().await;
         let found = guard.query_row(
             "SELECT id FROM paths WHERE user_id = ?1 ORDER BY id DESC LIMIT 1",
             params![user],
@@ -378,7 +411,7 @@ impl Store {
         &self,
         path_id: i64,
     ) -> Result<Vec<(i64, usize, SkillId, u8, String, String, String)>, DomainError> {
-        let mut guard = self.conn.lock().await;
+        let guard = self.conn.lock().await;
         let mut stmt = guard
             .prepare("SELECT id, position, skill_id, target_level, status, reason, blocked_by FROM path_steps WHERE path_id = ?1 ORDER BY position")
             .map_err(storage_err)?;
@@ -400,7 +433,11 @@ impl Store {
         Ok(rows)
     }
 
-    pub async fn step_target(&self, user: UserId, step_id: i64) -> Result<Option<(SkillId, u8)>, DomainError> {
+    pub async fn step_target(
+        &self,
+        user: UserId,
+        step_id: i64,
+    ) -> Result<Option<(SkillId, u8)>, DomainError> {
         let path_id = self.latest_path_id(user).await?;
         let Some(path_id) = path_id else {
             return Ok(None);
@@ -435,7 +472,10 @@ mod tests {
             assert_eq!(graph.get(14).unwrap().parent_id, Some(92));
             let roles = store.roles().await.unwrap();
             assert!(!roles.is_empty());
-            assert!(roles[0].required_skills.iter().any(|s| s.required_level > 0));
+            assert!(roles[0]
+                .required_skills
+                .iter()
+                .any(|s| s.required_level > 0));
         });
     }
 
@@ -444,7 +484,10 @@ mod tests {
         let rt = tokio::runtime::Runtime::new().unwrap();
         rt.block_on(async {
             let store = store().await;
-            let user = store.create_user("Ada", "role", "Data Engineer", "").await.unwrap();
+            let user = store
+                .create_user("Ada", "role", "Data Engineer", "")
+                .await
+                .unwrap();
             store.set_user_skill(user, 92, 3, 2.0).await.unwrap();
             store.set_user_skill(user, 92, 4, 3.0).await.unwrap();
             let levels = store.levels(user).await.unwrap();
@@ -459,12 +502,18 @@ mod tests {
         let rt = tokio::runtime::Runtime::new().unwrap();
         rt.block_on(async {
             let store = store().await;
-            let user = store.create_user("Ada", "role", "Data Engineer", "").await.unwrap();
+            let user = store
+                .create_user("Ada", "role", "Data Engineer", "")
+                .await
+                .unwrap();
             let steps = vec![
                 (1usize, 92i64, 4u8, "active", "required", "[]".to_string()),
                 (2, 14, 4, "pending", "prerequisite", "[92]".to_string()),
             ];
-            let path_id = store.save_path(user, "Data Engineer", &steps).await.unwrap();
+            let path_id = store
+                .save_path(user, "Data Engineer", &steps)
+                .await
+                .unwrap();
             let saved = store.path_steps(path_id).await.unwrap();
             assert_eq!(saved.len(), 2);
             assert_eq!(saved[0].1, 1);

@@ -27,11 +27,11 @@ pub const ROLES: &[SeedRole] = &[
         name: "Frontend Engineer",
         description: "Builds interfaces that ship, with types and tests.",
         skills: &[
-            (7, 4),   // JavaScript
-            (26, 4),  // TypeScript
-            (10, 4),  // Vue.js
-            (22, 3),  // CSS
-            (21, 3),  // HTML
+            (7, 4),    // JavaScript
+            (26, 4),   // TypeScript
+            (10, 4),   // Vue.js
+            (22, 3),   // CSS
+            (21, 3),   // HTML
             (1159, 3), // Vite
             (221, 2),  // API
         ],

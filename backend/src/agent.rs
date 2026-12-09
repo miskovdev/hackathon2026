@@ -1,4 +1,4 @@
-use crate::domain::{GoalMatch, GoalMatchPayload, SkillId, Source};
+use crate::domain::{GoalMatch, SkillId, Source};
 use crate::fallback;
 use crate::graph::SkillGraph;
 use std::collections::HashMap;
@@ -58,7 +58,10 @@ impl Agent {
     }
 
     pub fn model(&self) -> String {
-        self.cfg.as_ref().map(|c| c.model.clone()).unwrap_or_default()
+        self.cfg
+            .as_ref()
+            .map(|c| c.model.clone())
+            .unwrap_or_default()
     }
 
     async fn chat(&self, system: &str, user: &str) -> Result<serde_json::Value, AgentError> {
@@ -97,9 +100,11 @@ impl Agent {
                         None => last_error = AgentError::Unusable,
                     }
                 }
-                Err(e) => last_error = AgentError::Transport {
-                    reason: format!("attempt {} failed: {e}", attempt + 1),
-                },
+                Err(e) => {
+                    last_error = AgentError::Transport {
+                        reason: format!("attempt {} failed: {e}", attempt + 1),
+                    }
+                }
             }
         }
         Err(last_error)
@@ -114,7 +119,10 @@ impl Agent {
         current: u8,
         target: u8,
     ) -> crate::domain::ExplainPayload {
-        match self.try_explain(graph, skill_id, goal, current, target).await {
+        match self
+            .try_explain(graph, skill_id, goal, current, target)
+            .await
+        {
             Ok(payload) => payload,
             Err(e) => fallback::explain(
                 graph,
@@ -149,7 +157,10 @@ impl Agent {
             parents.join(", ")
         );
         let value = self
-            .chat("You are a technical learning coach. Reply with strict JSON only.", &prompt)
+            .chat(
+                "You are a technical learning coach. Reply with strict JSON only.",
+                &prompt,
+            )
             .await?;
         let summary = string_field(&value, "summary").ok_or(AgentError::Unusable)?;
         let focus = value
@@ -199,7 +210,11 @@ impl Agent {
         })
     }
 
-    pub async fn match_goal(&self, graph: &SkillGraph, text: &str) -> crate::domain::GoalMatchPayload {
+    pub async fn match_goal(
+        &self,
+        graph: &SkillGraph,
+        text: &str,
+    ) -> crate::domain::GoalMatchPayload {
         match self.try_match_goal(graph, text).await {
             Ok(payload) => payload,
             Err(e) => {
@@ -215,8 +230,12 @@ impl Agent {
         graph: &SkillGraph,
         text: &str,
     ) -> Result<crate::domain::GoalMatchPayload, AgentError> {
-        let skills: HashMap<SkillId, String> = graph.all().map(|s| (s.id, s.name.clone())).collect();
-        let catalog: Vec<String> = skills.iter().map(|(id, name)| format!("{id}: {name}")).collect();
+        let skills: HashMap<SkillId, String> =
+            graph.all().map(|s| (s.id, s.name.clone())).collect();
+        let catalog: Vec<String> = skills
+            .iter()
+            .map(|(id, name)| format!("{id}: {name}"))
+            .collect();
         let prompt = format!(
             "A user wants this goal: {text}\n\
              Pick the skills they need from this catalog (id: name):\n{}\n\

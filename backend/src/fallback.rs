@@ -14,10 +14,13 @@ pub fn explain(
 ) -> ExplainPayload {
     let name = graph.name(skill_id);
     let parents = graph.parent_chain(skill_id);
-    let focus: Vec<String> = parents
+    let mut focus: Vec<String> = parents
         .iter()
         .map(|p| format!("build {} first", graph.name(*p)))
         .collect();
+    for child in graph.children(skill_id) {
+        focus.push(format!("{} unlocks {}", name, graph.name(child)));
+    }
     let resources = resources_for(graph, skill_id, &parents);
     ExplainPayload {
         skill_id,
@@ -101,8 +104,7 @@ pub fn goal_match(graph: &SkillGraph, text: &str) -> GoalMatchPayload {
 }
 
 fn normalize(text: &str) -> Vec<String> {
-    text
-        .to_lowercase()
+    text.to_lowercase()
         .split(|c: char| !c.is_alphanumeric())
         .filter(|t| !t.is_empty())
         .map(|t| t.to_string())
