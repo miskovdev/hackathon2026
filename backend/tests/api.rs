@@ -1,13 +1,14 @@
 use beyond::{agent, api, graph::SkillGraph, store::Store};
 use axum::body::Body;
 use axum::http::{Method, Request};
+use axum::Router;
 use serde_json::Value;
 use std::sync::Arc;
 use tower::ServiceExt;
 
 /// Drives the five core capabilities through the HTTP API, with no LLM configured:
 /// profile, gap, path, progress, and the agent feature falling back to the graph.
-async fn app() -> api::Router {
+async fn app() -> Router {
     let store = Store::open_in_memory().await.expect("store");
     let graph = store.graph().await.expect("graph");
     api::router(api::App {
@@ -25,7 +26,7 @@ async fn json_body(response: axum::response::Response) -> Value {
 }
 
 async fn call(
-    app: api::Router,
+    app: Router,
     method: Method,
     uri: &str,
     body: Option<Value>,
